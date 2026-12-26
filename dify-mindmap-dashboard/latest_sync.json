@@ -1,0 +1,2544 @@
+{
+  "ok": true,
+  "synced_at": "2026-12-26 14:28:33",
+  "version_hash": "46bfa00f6a90",
+  "app": {
+    "id": "chat-assistant",
+    "name": "聊天机器人",
+    "mode": "advanced-chat",
+    "workflow_id": "chat-workflow"
+  },
+  "workflow": {
+    "id": "chat-workflow",
+    "version": "2026-11-27 10:13:36.657727",
+    "updated_at": "2026-11-27T10:13:36.659012",
+    "node_count": 55,
+    "edge_count": 56
+  },
+  "drift_checks": [
+    {
+      "scope": "商品主数据 (知识库 vs mds_catalog_prepare.CATALOG)",
+      "kb_name": "商品主数据",
+      "kb_count": 420,
+      "workflow_embedded_count": 420,
+      "in_sync": true,
+      "catalog_date": "2026-11-13",
+      "kb_updated_at": "2026-11-16T03:08:10.460678"
+    },
+    {
+      "scope": "现行 9.3 收费表 & 10.5 手册 (知识库 vs mds_material_prepare.CATALOG)",
+      "kb_name": "客服正式业务知识-2026-11-13",
+      "kb_count": 54,
+      "workflow_embedded_count": 54,
+      "in_sync": true,
+      "catalog_date": "direct_business_v1",
+      "kb_updated_at": "2026-11-13T04:27:27.636325"
+    },
+    {
+      "scope": "3.10 历史归档收费表 (知识库 vs mds_material_prepare.subjects)",
+      "kb_name": "客服收费历史归档-2026-11-13",
+      "kb_count": 91,
+      "workflow_embedded_count": 91,
+      "in_sync": true,
+      "catalog_date": "3.10归档",
+      "kb_updated_at": "2026-11-13T04:16:34.724156"
+    }
+  ],
+  "kr_bindings": {
+    "mds_customer_knowledge": {
+      "node_id": "mds_customer_knowledge",
+      "title": "客服案例与培训检索",
+      "dataset_ids": [
+        "cases",
+        "training",
+        "qc-report"
+      ],
+      "datasets": [
+        {
+          "id": "cases",
+          "name": "客服历史案例",
+          "updated_at": "2026-10-20T11:57:07.291129",
+          "doc_count": 41274,
+          "word_count": 30697336,
+          "latest_doc_time": "2026-12-26T02:38:27.305929",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "2026-10-04",
+              "count": 523,
+              "latest_time": "2026-10-30T04:31:57.390247",
+              "sample_items": [
+                "2026-10-04/F5-C130",
+                "2026-10-04/F5-C129",
+                "2026-10-04/F5-C128",
+                "2026-10-04/F5-C127",
+                "2026-10-04/F5-C126",
+                "2026-10-04/F5-C125",
+                "2026-10-04/F5-C124",
+                "2026-10-04/F5-C123",
+                "2026-10-04/F5-C122",
+                "2026-10-04/F5-C121",
+                "2026-10-04/F5-C120",
+                "2026-10-04/F5-C119"
+              ]
+            },
+            {
+              "prefix": "mds-kb",
+              "category": "2026-10-03",
+              "count": 399,
+              "latest_time": "2026-10-30T04:27:47.604751",
+              "sample_items": [
+                "2026-10-03/F4-C100",
+                "2026-10-03/F4-C099",
+                "2026-10-03/F4-C098",
+                "2026-10-03/F4-C097",
+                "2026-10-03/F4-C096",
+                "2026-10-03/F4-C095",
+                "2026-10-03/F4-C094",
+                "2026-10-03/F4-C093",
+                "2026-10-03/F4-C092",
+                "2026-10-03/F4-C091",
+                "2026-10-03/F4-C090",
+                "2026-10-03/F4-C089"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-04",
+              "count": 1,
+              "latest_time": "2026-11-24T04:13:55.975399",
+              "sample_items": [
+                "qn-history-group-04"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-03",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:28.296815",
+              "sample_items": [
+                "qn-history-group-03"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-10",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.289221",
+              "sample_items": [
+                "qn-history-group-10"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-05",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:30.211065",
+              "sample_items": [
+                "qn-history-group-05"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-07",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.169699",
+              "sample_items": [
+                "qn-history-group-07"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-15",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.181975",
+              "sample_items": [
+                "qn-history-group-15"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-08",
+              "count": 1,
+              "latest_time": "2026-12-09T16:42:46.161711",
+              "sample_items": [
+                "qn-history-group-08"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-09",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.284977",
+              "sample_items": [
+                "qn-history-group-09"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-22",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.217157",
+              "sample_items": [
+                "qn-history-group-22"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-11",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.292846",
+              "sample_items": [
+                "qn-history-group-11"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-12",
+              "count": 1,
+              "latest_time": "2026-11-23T10:38:07.999954",
+              "sample_items": [
+                "qn-history-group-12"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-13",
+              "count": 1,
+              "latest_time": "2026-12-09T11:24:50.401168",
+              "sample_items": [
+                "qn-history-group-13"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-14",
+              "count": 1,
+              "latest_time": "2026-11-24T04:13:56.002865",
+              "sample_items": [
+                "qn-history-group-14"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-06",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:31.770556",
+              "sample_items": [
+                "qn-history-group-06"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-16",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.186577",
+              "sample_items": [
+                "qn-history-group-16"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-17",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.296477",
+              "sample_items": [
+                "qn-history-group-17"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-18",
+              "count": 1,
+              "latest_time": "2026-11-23T10:38:08.033529",
+              "sample_items": [
+                "qn-history-group-18"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-19",
+              "count": 1,
+              "latest_time": "2026-12-09T15:24:02.645734",
+              "sample_items": [
+                "qn-history-group-19"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-20",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.19338",
+              "sample_items": [
+                "qn-history-group-20"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-21",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.207879",
+              "sample_items": [
+                "qn-history-group-21"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-02",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:25.955924",
+              "sample_items": [
+                "qn-history-group-02"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-23",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.222945",
+              "sample_items": [
+                "qn-history-group-23"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-01",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.27657",
+              "sample_items": [
+                "qn-history-group-01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "training",
+          "name": "客服培训资料",
+          "updated_at": "2026-10-20T11:57:07.430991",
+          "doc_count": 7,
+          "word_count": 331257,
+          "latest_doc_time": "2026-11-19T08:37:47.728273",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "training",
+              "count": 7,
+              "latest_time": "2026-11-19T08:37:47.728273",
+              "sample_items": [
+                "training/紧急售后与高情绪安抚常用话术规范",
+                "training/话术培训案例分析-售前精选20例",
+                "training/话术培训案例分析-售前正反对照10组",
+                "training/未成交问题对话案例集",
+                "training/未成交问题对话案例集-9.20至10.2批次",
+                "training/未成交问题对话案例集-10.4新增批次",
+                "training/客服顾问式沟通培训-新增20例"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qc-report",
+          "name": "产品资料和质检报告",
+          "updated_at": "2026-11-06T09:52:53.015929",
+          "doc_count": 116,
+          "word_count": 629482,
+          "latest_doc_time": "2026-12-22T08:15:50.027002",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "product",
+              "count": 116,
+              "latest_time": "2026-12-22T08:15:50.027002",
+              "sample_items": [
+                "product/2026-11-05/P118",
+                "product/2026-11-05/P117",
+                "product/2026-11-05/P116",
+                "product/2026-11-05/P115",
+                "product/2026-11-05/P113",
+                "product/2026-11-05/P112",
+                "product/2026-11-05/P111",
+                "product/2026-11-05/P110",
+                "product/2026-11-05/P109",
+                "product/2026-11-05/P108",
+                "product/2026-11-05/P107",
+                "product/2026-11-05/P106"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_material_current_retrieval": {
+      "node_id": "mds_material_current_retrieval",
+      "title": "当前资料",
+      "dataset_ids": [
+        "formal"
+      ],
+      "datasets": [
+        {
+          "id": "formal",
+          "name": "客服正式业务知识-2026-11-13",
+          "updated_at": "2026-11-13T04:03:38.192245",
+          "doc_count": 54,
+          "word_count": 23223,
+          "latest_doc_time": "2026-11-13T04:27:27.636325",
+          "groups": [
+            {
+              "prefix": "mds-material",
+              "category": "manual-10.5",
+              "count": 32,
+              "latest_time": "2026-11-13T04:08:15.225711",
+              "sample_items": [
+                "manual-10.5/visual/folding/inner-all",
+                "manual-10.5/visual/folding/inner",
+                "manual-10.5/visual/folding/spring",
+                "manual-10.5/visual/folding/thin",
+                "manual-10.5/visual/dispatch-accessories/complete",
+                "manual-10.5/visual/dispatch-mattresses/complete",
+                "manual-10.5/visual/details/extra-strip-fee",
+                "manual-10.5/visual/details/use-custom",
+                "manual-10.5/visual/details/fulfillment",
+                "manual-10.5/visual/details/daily",
+                "manual-10.5/visual/factory-logistics/complete",
+                "manual-10.5/visual/factory-bolu/complete"
+              ]
+            },
+            {
+              "prefix": "mds-material",
+              "category": "fees-current-9.3",
+              "count": 22,
+              "latest_time": "2026-11-13T04:27:27.636325",
+              "sample_items": [
+                "fees-current-9.3/visual/mattress-fees/fabric",
+                "fees-current-9.3/visual/bed-component-prices/product-9",
+                "fees-current-9.3/visual/bed-component-prices/product-8",
+                "fees-current-9.3/visual/bed-component-prices/product-7",
+                "fees-current-9.3/visual/bed-component-prices/product-6",
+                "fees-current-9.3/visual/bed-component-prices/product-5",
+                "fees-current-9.3/visual/bed-component-prices/product-4",
+                "fees-current-9.3/visual/bed-component-prices/product-3",
+                "fees-current-9.3/visual/bed-component-prices/product-2",
+                "fees-current-9.3/visual/bed-component-prices/product-1",
+                "fees-current-9.3/visual/bed-frame-fees/storage",
+                "fees-current-9.3/visual/bed-frame-fees/materials"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_material_fees_retrieval": {
+      "node_id": "mds_material_fees_retrieval",
+      "title": "当前收费表9.3",
+      "dataset_ids": [
+        "formal"
+      ],
+      "datasets": [
+        {
+          "id": "formal",
+          "name": "客服正式业务知识-2026-11-13",
+          "updated_at": "2026-11-13T04:03:38.192245",
+          "doc_count": 54,
+          "word_count": 23223,
+          "latest_doc_time": "2026-11-13T04:27:27.636325",
+          "groups": [
+            {
+              "prefix": "mds-material",
+              "category": "manual-10.5",
+              "count": 32,
+              "latest_time": "2026-11-13T04:08:15.225711",
+              "sample_items": [
+                "manual-10.5/visual/folding/inner-all",
+                "manual-10.5/visual/folding/inner",
+                "manual-10.5/visual/folding/spring",
+                "manual-10.5/visual/folding/thin",
+                "manual-10.5/visual/dispatch-accessories/complete",
+                "manual-10.5/visual/dispatch-mattresses/complete",
+                "manual-10.5/visual/details/extra-strip-fee",
+                "manual-10.5/visual/details/use-custom",
+                "manual-10.5/visual/details/fulfillment",
+                "manual-10.5/visual/details/daily",
+                "manual-10.5/visual/factory-logistics/complete",
+                "manual-10.5/visual/factory-bolu/complete"
+              ]
+            },
+            {
+              "prefix": "mds-material",
+              "category": "fees-current-9.3",
+              "count": 22,
+              "latest_time": "2026-11-13T04:27:27.636325",
+              "sample_items": [
+                "fees-current-9.3/visual/mattress-fees/fabric",
+                "fees-current-9.3/visual/bed-component-prices/product-9",
+                "fees-current-9.3/visual/bed-component-prices/product-8",
+                "fees-current-9.3/visual/bed-component-prices/product-7",
+                "fees-current-9.3/visual/bed-component-prices/product-6",
+                "fees-current-9.3/visual/bed-component-prices/product-5",
+                "fees-current-9.3/visual/bed-component-prices/product-4",
+                "fees-current-9.3/visual/bed-component-prices/product-3",
+                "fees-current-9.3/visual/bed-component-prices/product-2",
+                "fees-current-9.3/visual/bed-component-prices/product-1",
+                "fees-current-9.3/visual/bed-frame-fees/storage",
+                "fees-current-9.3/visual/bed-frame-fees/materials"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_material_archive_retrieval": {
+      "node_id": "mds_material_archive_retrieval",
+      "title": "归档收费表3.10",
+      "dataset_ids": [
+        "archive"
+      ],
+      "datasets": [
+        {
+          "id": "archive",
+          "name": "客服收费历史归档-2026-11-13",
+          "updated_at": "2026-11-13T04:08:17.691904",
+          "doc_count": 91,
+          "word_count": 34735,
+          "latest_doc_time": "2026-11-13T04:16:34.724156",
+          "groups": [
+            {
+              "prefix": "mds-material",
+              "category": "fees-history-3.10",
+              "count": 91,
+              "latest_time": "2026-11-13T04:16:34.724156",
+              "sample_items": [
+                "fees-history-3.10/床拆分售卖价/A43:J43",
+                "fees-history-3.10/床拆分售卖价/A42:J42",
+                "fees-history-3.10/床拆分售卖价/A41:J41",
+                "fees-history-3.10/床拆分售卖价/A40:J40",
+                "fees-history-3.10/床拆分售卖价/A39:J39",
+                "fees-history-3.10/床拆分售卖价/A38:J38",
+                "fees-history-3.10/床拆分售卖价/A37:J37",
+                "fees-history-3.10/床拆分售卖价/A36:J36",
+                "fees-history-3.10/床拆分售卖价/A35:J35",
+                "fees-history-3.10/床拆分售卖价/A34:J34",
+                "fees-history-3.10/床拆分售卖价/A33:J33",
+                "fees-history-3.10/床拆分售卖价/A32:J32"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_material_compare_retrieval": {
+      "node_id": "mds_material_compare_retrieval",
+      "title": "当前收费表9.3",
+      "dataset_ids": [
+        "formal"
+      ],
+      "datasets": [
+        {
+          "id": "formal",
+          "name": "客服正式业务知识-2026-11-13",
+          "updated_at": "2026-11-13T04:03:38.192245",
+          "doc_count": 54,
+          "word_count": 23223,
+          "latest_doc_time": "2026-11-13T04:27:27.636325",
+          "groups": [
+            {
+              "prefix": "mds-material",
+              "category": "manual-10.5",
+              "count": 32,
+              "latest_time": "2026-11-13T04:08:15.225711",
+              "sample_items": [
+                "manual-10.5/visual/folding/inner-all",
+                "manual-10.5/visual/folding/inner",
+                "manual-10.5/visual/folding/spring",
+                "manual-10.5/visual/folding/thin",
+                "manual-10.5/visual/dispatch-accessories/complete",
+                "manual-10.5/visual/dispatch-mattresses/complete",
+                "manual-10.5/visual/details/extra-strip-fee",
+                "manual-10.5/visual/details/use-custom",
+                "manual-10.5/visual/details/fulfillment",
+                "manual-10.5/visual/details/daily",
+                "manual-10.5/visual/factory-logistics/complete",
+                "manual-10.5/visual/factory-bolu/complete"
+              ]
+            },
+            {
+              "prefix": "mds-material",
+              "category": "fees-current-9.3",
+              "count": 22,
+              "latest_time": "2026-11-13T04:27:27.636325",
+              "sample_items": [
+                "fees-current-9.3/visual/mattress-fees/fabric",
+                "fees-current-9.3/visual/bed-component-prices/product-9",
+                "fees-current-9.3/visual/bed-component-prices/product-8",
+                "fees-current-9.3/visual/bed-component-prices/product-7",
+                "fees-current-9.3/visual/bed-component-prices/product-6",
+                "fees-current-9.3/visual/bed-component-prices/product-5",
+                "fees-current-9.3/visual/bed-component-prices/product-4",
+                "fees-current-9.3/visual/bed-component-prices/product-3",
+                "fees-current-9.3/visual/bed-component-prices/product-2",
+                "fees-current-9.3/visual/bed-component-prices/product-1",
+                "fees-current-9.3/visual/bed-frame-fees/storage",
+                "fees-current-9.3/visual/bed-frame-fees/materials"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_material_compare_archive_retrieval": {
+      "node_id": "mds_material_compare_archive_retrieval",
+      "title": "归档收费表3.10",
+      "dataset_ids": [
+        "archive"
+      ],
+      "datasets": [
+        {
+          "id": "archive",
+          "name": "客服收费历史归档-2026-11-13",
+          "updated_at": "2026-11-13T04:08:17.691904",
+          "doc_count": 91,
+          "word_count": 34735,
+          "latest_doc_time": "2026-11-13T04:16:34.724156",
+          "groups": [
+            {
+              "prefix": "mds-material",
+              "category": "fees-history-3.10",
+              "count": 91,
+              "latest_time": "2026-11-13T04:16:34.724156",
+              "sample_items": [
+                "fees-history-3.10/床拆分售卖价/A43:J43",
+                "fees-history-3.10/床拆分售卖价/A42:J42",
+                "fees-history-3.10/床拆分售卖价/A41:J41",
+                "fees-history-3.10/床拆分售卖价/A40:J40",
+                "fees-history-3.10/床拆分售卖价/A39:J39",
+                "fees-history-3.10/床拆分售卖价/A38:J38",
+                "fees-history-3.10/床拆分售卖价/A37:J37",
+                "fees-history-3.10/床拆分售卖价/A36:J36",
+                "fees-history-3.10/床拆分售卖价/A35:J35",
+                "fees-history-3.10/床拆分售卖价/A34:J34",
+                "fees-history-3.10/床拆分售卖价/A33:J33",
+                "fees-history-3.10/床拆分售卖价/A32:J32"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_catalog_retrieval": {
+      "node_id": "mds_catalog_retrieval",
+      "title": "商品主数据语义检索",
+      "dataset_ids": [
+        "catalog"
+      ],
+      "datasets": [
+        {
+          "id": "catalog",
+          "name": "商品主数据",
+          "updated_at": "2026-11-13T10:08:29.481158",
+          "doc_count": 420,
+          "word_count": 103425,
+          "latest_doc_time": "2026-11-16T03:08:10.460678",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "catalog",
+              "count": 420,
+              "latest_time": "2026-11-16T03:08:10.460678",
+              "sample_items": [
+                "catalog/豆豆",
+                "catalog/黑豆Air",
+                "catalog/黑豆",
+                "catalog/麦宁",
+                "catalog/零胶净净",
+                "catalog/金豆",
+                "catalog/豆角3.0",
+                "catalog/豆角2.0",
+                "catalog/豆角",
+                "catalog/豆蔻",
+                "catalog/豆蔻2.0",
+                "catalog/豆荚"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_qc_retrieval": {
+      "node_id": "mds_qc_retrieval",
+      "title": "质检报告检索",
+      "dataset_ids": [
+        "qc-report"
+      ],
+      "datasets": [
+        {
+          "id": "qc-report",
+          "name": "产品资料和质检报告",
+          "updated_at": "2026-11-06T09:52:53.015929",
+          "doc_count": 116,
+          "word_count": 629482,
+          "latest_doc_time": "2026-12-22T08:15:50.027002",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "product",
+              "count": 116,
+              "latest_time": "2026-12-22T08:15:50.027002",
+              "sample_items": [
+                "product/2026-11-05/P118",
+                "product/2026-11-05/P117",
+                "product/2026-11-05/P116",
+                "product/2026-11-05/P115",
+                "product/2026-11-05/P113",
+                "product/2026-11-05/P112",
+                "product/2026-11-05/P111",
+                "product/2026-11-05/P110",
+                "product/2026-11-05/P109",
+                "product/2026-11-05/P108",
+                "product/2026-11-05/P107",
+                "product/2026-11-05/P106"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_qc_card_retrieval": {
+      "node_id": "mds_qc_card_retrieval",
+      "title": "质检证据卡检索",
+      "dataset_ids": [
+        "qc-card"
+      ],
+      "datasets": [
+        {
+          "id": "qc-card",
+          "name": "质检证据卡Pilot-2026-11-15",
+          "updated_at": "2026-11-15T15:17:07.034392",
+          "doc_count": 181,
+          "word_count": 183542,
+          "latest_doc_time": "2026-11-16T05:56:09.206307",
+          "groups": [
+            {
+              "prefix": "mds-qc-card",
+              "category": "product",
+              "count": 181,
+              "latest_time": "2026-11-16T05:56:09.206307",
+              "sample_items": [
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P050",
+                "product/2026-11-05/P051",
+                "product/2026-11-05/P051",
+                "product/2026-11-05/P051",
+                "product/2026-11-05/P051",
+                "product/2026-11-05/P051"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mds_service_residual_kb": {
+      "node_id": "mds_service_residual_kb",
+      "title": "Tier-2 历史案例靶向补全",
+      "dataset_ids": [
+        "cases"
+      ],
+      "datasets": [
+        {
+          "id": "cases",
+          "name": "客服历史案例",
+          "updated_at": "2026-10-20T11:57:07.291129",
+          "doc_count": 41274,
+          "word_count": 30697336,
+          "latest_doc_time": "2026-12-26T02:38:27.305929",
+          "groups": [
+            {
+              "prefix": "mds-kb",
+              "category": "2026-10-04",
+              "count": 523,
+              "latest_time": "2026-10-30T04:31:57.390247",
+              "sample_items": [
+                "2026-10-04/F5-C130",
+                "2026-10-04/F5-C129",
+                "2026-10-04/F5-C128",
+                "2026-10-04/F5-C127",
+                "2026-10-04/F5-C126",
+                "2026-10-04/F5-C125",
+                "2026-10-04/F5-C124",
+                "2026-10-04/F5-C123",
+                "2026-10-04/F5-C122",
+                "2026-10-04/F5-C121",
+                "2026-10-04/F5-C120",
+                "2026-10-04/F5-C119"
+              ]
+            },
+            {
+              "prefix": "mds-kb",
+              "category": "2026-10-03",
+              "count": 399,
+              "latest_time": "2026-10-30T04:27:47.604751",
+              "sample_items": [
+                "2026-10-03/F4-C100",
+                "2026-10-03/F4-C099",
+                "2026-10-03/F4-C098",
+                "2026-10-03/F4-C097",
+                "2026-10-03/F4-C096",
+                "2026-10-03/F4-C095",
+                "2026-10-03/F4-C094",
+                "2026-10-03/F4-C093",
+                "2026-10-03/F4-C092",
+                "2026-10-03/F4-C091",
+                "2026-10-03/F4-C090",
+                "2026-10-03/F4-C089"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-04",
+              "count": 1,
+              "latest_time": "2026-11-24T04:13:55.975399",
+              "sample_items": [
+                "qn-history-group-04"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-03",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:28.296815",
+              "sample_items": [
+                "qn-history-group-03"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-10",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.289221",
+              "sample_items": [
+                "qn-history-group-10"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-05",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:30.211065",
+              "sample_items": [
+                "qn-history-group-05"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-07",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.169699",
+              "sample_items": [
+                "qn-history-group-07"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-15",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.181975",
+              "sample_items": [
+                "qn-history-group-15"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-08",
+              "count": 1,
+              "latest_time": "2026-12-09T16:42:46.161711",
+              "sample_items": [
+                "qn-history-group-08"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-09",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.284977",
+              "sample_items": [
+                "qn-history-group-09"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-22",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.217157",
+              "sample_items": [
+                "qn-history-group-22"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-11",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.292846",
+              "sample_items": [
+                "qn-history-group-11"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-12",
+              "count": 1,
+              "latest_time": "2026-11-23T10:38:07.999954",
+              "sample_items": [
+                "qn-history-group-12"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-13",
+              "count": 1,
+              "latest_time": "2026-12-09T11:24:50.401168",
+              "sample_items": [
+                "qn-history-group-13"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-14",
+              "count": 1,
+              "latest_time": "2026-11-24T04:13:56.002865",
+              "sample_items": [
+                "qn-history-group-14"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-06",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:31.770556",
+              "sample_items": [
+                "qn-history-group-06"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-16",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.186577",
+              "sample_items": [
+                "qn-history-group-16"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-17",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.296477",
+              "sample_items": [
+                "qn-history-group-17"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-18",
+              "count": 1,
+              "latest_time": "2026-11-23T10:38:08.033529",
+              "sample_items": [
+                "qn-history-group-18"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-19",
+              "count": 1,
+              "latest_time": "2026-12-09T15:24:02.645734",
+              "sample_items": [
+                "qn-history-group-19"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-20",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.19338",
+              "sample_items": [
+                "qn-history-group-20"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-21",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.207879",
+              "sample_items": [
+                "qn-history-group-21"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-02",
+              "count": 1,
+              "latest_time": "2026-11-21T09:34:25.955924",
+              "sample_items": [
+                "qn-history-group-02"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-23",
+              "count": 1,
+              "latest_time": "2026-11-21T09:44:55.222945",
+              "sample_items": [
+                "qn-history-group-23"
+              ]
+            },
+            {
+              "prefix": "mds-qn",
+              "category": "qn-history-group-01",
+              "count": 1,
+              "latest_time": "2026-11-23T07:09:25.27657",
+              "sample_items": [
+                "qn-history-group-01"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "datasets": [
+    {
+      "id": "qc-onboard",
+      "name": "质检入库验收-2026-11-16",
+      "updated_at": "2026-11-16T06:00:24.585658",
+      "doc_count": 6,
+      "word_count": 7248,
+      "latest_doc_time": "2026-11-16T06:00:27.456341",
+      "groups": [
+        {
+          "prefix": "mds-qc-onboard",
+          "category": "product",
+          "count": 6,
+          "latest_time": "2026-11-16T06:00:27.456341",
+          "sample_items": [
+            "product/2026-11-05/P066",
+            "product/2026-11-05/P066",
+            "product/2026-11-05/P066",
+            "product/2026-11-05/P066",
+            "product/2026-11-05/P066",
+            "product/2026-11-05/P066"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qc-card",
+      "name": "质检证据卡Pilot-2026-11-15",
+      "updated_at": "2026-11-15T15:17:07.034392",
+      "doc_count": 181,
+      "word_count": 183542,
+      "latest_doc_time": "2026-11-16T05:56:09.206307",
+      "groups": [
+        {
+          "prefix": "mds-qc-card",
+          "category": "product",
+          "count": 181,
+          "latest_time": "2026-11-16T05:56:09.206307",
+          "sample_items": [
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P050",
+            "product/2026-11-05/P051",
+            "product/2026-11-05/P051",
+            "product/2026-11-05/P051",
+            "product/2026-11-05/P051",
+            "product/2026-11-05/P051"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "name": "商品主数据",
+      "updated_at": "2026-11-13T10:08:29.481158",
+      "doc_count": 420,
+      "word_count": 103425,
+      "latest_doc_time": "2026-11-16T03:08:10.460678",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "catalog",
+          "count": 420,
+          "latest_time": "2026-11-16T03:08:10.460678",
+          "sample_items": [
+            "catalog/豆豆",
+            "catalog/黑豆Air",
+            "catalog/黑豆",
+            "catalog/麦宁",
+            "catalog/零胶净净",
+            "catalog/金豆",
+            "catalog/豆角3.0",
+            "catalog/豆角2.0",
+            "catalog/豆角",
+            "catalog/豆蔻",
+            "catalog/豆蔻2.0",
+            "catalog/豆荚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "name": "客服收费历史归档-2026-11-13",
+      "updated_at": "2026-11-13T04:08:17.691904",
+      "doc_count": 91,
+      "word_count": 34735,
+      "latest_doc_time": "2026-11-13T04:16:34.724156",
+      "groups": [
+        {
+          "prefix": "mds-material",
+          "category": "fees-history-3.10",
+          "count": 91,
+          "latest_time": "2026-11-13T04:16:34.724156",
+          "sample_items": [
+            "fees-history-3.10/床拆分售卖价/A43:J43",
+            "fees-history-3.10/床拆分售卖价/A42:J42",
+            "fees-history-3.10/床拆分售卖价/A41:J41",
+            "fees-history-3.10/床拆分售卖价/A40:J40",
+            "fees-history-3.10/床拆分售卖价/A39:J39",
+            "fees-history-3.10/床拆分售卖价/A38:J38",
+            "fees-history-3.10/床拆分售卖价/A37:J37",
+            "fees-history-3.10/床拆分售卖价/A36:J36",
+            "fees-history-3.10/床拆分售卖价/A35:J35",
+            "fees-history-3.10/床拆分售卖价/A34:J34",
+            "fees-history-3.10/床拆分售卖价/A33:J33",
+            "fees-history-3.10/床拆分售卖价/A32:J32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal",
+      "name": "客服正式业务知识-2026-11-13",
+      "updated_at": "2026-11-13T04:03:38.192245",
+      "doc_count": 54,
+      "word_count": 23223,
+      "latest_doc_time": "2026-11-13T04:27:27.636325",
+      "groups": [
+        {
+          "prefix": "mds-material",
+          "category": "manual-10.5",
+          "count": 32,
+          "latest_time": "2026-11-13T04:08:15.225711",
+          "sample_items": [
+            "manual-10.5/visual/folding/inner-all",
+            "manual-10.5/visual/folding/inner",
+            "manual-10.5/visual/folding/spring",
+            "manual-10.5/visual/folding/thin",
+            "manual-10.5/visual/dispatch-accessories/complete",
+            "manual-10.5/visual/dispatch-mattresses/complete",
+            "manual-10.5/visual/details/extra-strip-fee",
+            "manual-10.5/visual/details/use-custom",
+            "manual-10.5/visual/details/fulfillment",
+            "manual-10.5/visual/details/daily",
+            "manual-10.5/visual/factory-logistics/complete",
+            "manual-10.5/visual/factory-bolu/complete"
+          ]
+        },
+        {
+          "prefix": "mds-material",
+          "category": "fees-current-9.3",
+          "count": 22,
+          "latest_time": "2026-11-13T04:27:27.636325",
+          "sample_items": [
+            "fees-current-9.3/visual/mattress-fees/fabric",
+            "fees-current-9.3/visual/bed-component-prices/product-9",
+            "fees-current-9.3/visual/bed-component-prices/product-8",
+            "fees-current-9.3/visual/bed-component-prices/product-7",
+            "fees-current-9.3/visual/bed-component-prices/product-6",
+            "fees-current-9.3/visual/bed-component-prices/product-5",
+            "fees-current-9.3/visual/bed-component-prices/product-4",
+            "fees-current-9.3/visual/bed-component-prices/product-3",
+            "fees-current-9.3/visual/bed-component-prices/product-2",
+            "fees-current-9.3/visual/bed-component-prices/product-1",
+            "fees-current-9.3/visual/bed-frame-fees/storage",
+            "fees-current-9.3/visual/bed-frame-fees/materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-06",
+      "name": "客服收费历史归档-2026-11-12",
+      "updated_at": "2026-11-12T12:08:48.350983",
+      "doc_count": 91,
+      "word_count": 34735,
+      "latest_doc_time": "2026-11-12T12:24:31.156697",
+      "groups": [
+        {
+          "prefix": "mds-material",
+          "category": "fees-history-3.10",
+          "count": 91,
+          "latest_time": "2026-11-12T12:24:31.156697",
+          "sample_items": [
+            "fees-history-3.10/床拆分售卖价/A43:J43",
+            "fees-history-3.10/床拆分售卖价/A42:J42",
+            "fees-history-3.10/床拆分售卖价/A41:J41",
+            "fees-history-3.10/床拆分售卖价/A40:J40",
+            "fees-history-3.10/床拆分售卖价/A39:J39",
+            "fees-history-3.10/床拆分售卖价/A38:J38",
+            "fees-history-3.10/床拆分售卖价/A37:J37",
+            "fees-history-3.10/床拆分售卖价/A36:J36",
+            "fees-history-3.10/床拆分售卖价/A35:J35",
+            "fees-history-3.10/床拆分售卖价/A34:J34",
+            "fees-history-3.10/床拆分售卖价/A33:J33",
+            "fees-history-3.10/床拆分售卖价/A32:J32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-07",
+      "name": "客服视觉对象现行资料-2026-11-12",
+      "updated_at": "2026-11-12T11:59:35.525245",
+      "doc_count": 59,
+      "word_count": 35616,
+      "latest_doc_time": "2026-11-12T12:08:45.465626",
+      "groups": [
+        {
+          "prefix": "mds-material",
+          "category": "manual-10.5",
+          "count": 37,
+          "latest_time": "2026-11-12T12:08:45.465626",
+          "sample_items": [
+            "manual-10.5/visual/folding/inner-all",
+            "manual-10.5/visual/folding/inner",
+            "manual-10.5/visual/folding/spring",
+            "manual-10.5/visual/folding/thin",
+            "manual-10.5/visual/dispatch-accessories/complete",
+            "manual-10.5/visual/dispatch-mattresses/complete",
+            "manual-10.5/visual/details/extra-strip-fee",
+            "manual-10.5/visual/details/use-custom",
+            "manual-10.5/visual/details/fulfillment",
+            "manual-10.5/visual/details/daily",
+            "manual-10.5/visual/factory-logistics/complete",
+            "manual-10.5/visual/factory-stopped/complete"
+          ]
+        },
+        {
+          "prefix": "mds-material",
+          "category": "fees-current-9.3",
+          "count": 22,
+          "latest_time": "2026-11-12T12:03:19.535696",
+          "sample_items": [
+            "fees-current-9.3/visual/bed-component-prices/product-9",
+            "fees-current-9.3/visual/bed-component-prices/product-8",
+            "fees-current-9.3/visual/bed-component-prices/product-7",
+            "fees-current-9.3/visual/bed-component-prices/product-6",
+            "fees-current-9.3/visual/bed-component-prices/product-5",
+            "fees-current-9.3/visual/bed-component-prices/product-4",
+            "fees-current-9.3/visual/bed-component-prices/product-3",
+            "fees-current-9.3/visual/bed-component-prices/product-2",
+            "fees-current-9.3/visual/bed-component-prices/product-1",
+            "fees-current-9.3/visual/bed-frame-fees/storage",
+            "fees-current-9.3/visual/bed-frame-fees/materials",
+            "fees-current-9.3/visual/bed-frame-fees/color"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-08",
+      "name": "客服现行资料-2026-11-06",
+      "updated_at": "2026-11-06T11:23:57.002957",
+      "doc_count": 1,
+      "word_count": 641,
+      "latest_doc_time": "2026-11-06T11:23:59.272704",
+      "groups": [
+        {
+          "prefix": "mds-material",
+          "category": "fees-current-9.3",
+          "count": 1,
+          "latest_time": "2026-11-06T11:23:59.272704",
+          "sample_items": [
+            "fees-current-9.3/床垫改制表/A4:H4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-09",
+      "name": "客服收费历史归档-2026-11-06",
+      "updated_at": "2026-11-06T10:29:58",
+      "doc_count": 0,
+      "word_count": 0,
+      "latest_doc_time": null,
+      "groups": null
+    },
+    {
+      "id": "qc-report",
+      "name": "产品资料和质检报告",
+      "updated_at": "2026-11-06T09:52:53.015929",
+      "doc_count": 116,
+      "word_count": 629482,
+      "latest_doc_time": "2026-12-22T08:15:50.027002",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "product",
+          "count": 116,
+          "latest_time": "2026-12-22T08:15:50.027002",
+          "sample_items": [
+            "product/2026-11-05/P118",
+            "product/2026-11-05/P117",
+            "product/2026-11-05/P116",
+            "product/2026-11-05/P115",
+            "product/2026-11-05/P113",
+            "product/2026-11-05/P112",
+            "product/2026-11-05/P111",
+            "product/2026-11-05/P110",
+            "product/2026-11-05/P109",
+            "product/2026-11-05/P108",
+            "product/2026-11-05/P107",
+            "product/2026-11-05/P106"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-11",
+      "name": "客服补强 metadata 试样 2026-11-06 01a1afc7",
+      "updated_at": "2026-11-06T08:36:39.2863",
+      "doc_count": 10,
+      "word_count": 134360,
+      "latest_doc_time": "2026-11-06T08:39:19.874395",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-03",
+          "count": 10,
+          "latest_time": "2026-11-06T08:39:19.874395",
+          "sample_items": [
+            "2026-10-03/F1-C006",
+            "2026-10-03/F1-C005",
+            "2026-10-03/F1-C004",
+            "2026-10-03/F1-C003",
+            "2026-10-03/F1-C002",
+            "2026-10-03/F1-C040",
+            "2026-10-03/F1-C020",
+            "2026-10-03/F1-C017",
+            "2026-10-03/F1-C007",
+            "2026-10-03/F1-C001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-12",
+      "name": "MDS分块20261030-parent_child-training",
+      "updated_at": "2026-10-30T07:08:33.413041",
+      "doc_count": 2,
+      "word_count": 23687,
+      "latest_doc_time": "2026-10-30T07:16:17.283638",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 2,
+          "latest_time": "2026-10-30T07:16:17.283638",
+          "sample_items": [
+            "training/话术培训案例分析-售前正反对照10组",
+            "training/客服顾问式沟通培训-新增20例"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-13",
+      "name": "MDS分块20261030-parent_child-cases",
+      "updated_at": "2026-10-30T07:07:30.973383",
+      "doc_count": 20,
+      "word_count": 500555,
+      "latest_doc_time": "2026-10-30T07:09:08.00199",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-03",
+          "count": 13,
+          "latest_time": "2026-10-30T07:09:02.392797",
+          "sample_items": [
+            "2026-10-03/F4-C060",
+            "2026-10-03/F4-C005",
+            "2026-10-03/F3-C098",
+            "2026-10-03/F3-C085",
+            "2026-10-03/F3-C065",
+            "2026-10-03/F3-C060",
+            "2026-10-03/F3-C038",
+            "2026-10-03/F3-C036",
+            "2026-10-03/F2-C076",
+            "2026-10-03/F2-C041",
+            "2026-10-03/F1-C040",
+            "2026-10-03/F1-C017"
+          ]
+        },
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-04",
+          "count": 7,
+          "latest_time": "2026-10-30T07:09:08.00199",
+          "sample_items": [
+            "2026-10-04/F5-C073",
+            "2026-10-04/F5-C053",
+            "2026-10-04/F3-C050",
+            "2026-10-04/F2-C083",
+            "2026-10-04/F2-C019",
+            "2026-10-04/F1-C081",
+            "2026-10-04/F1-C061"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-14",
+      "name": "MDS分块20261030-process-training",
+      "updated_at": "2026-10-30T07:07:29.516865",
+      "doc_count": 2,
+      "word_count": 28176,
+      "latest_doc_time": "2026-10-30T07:08:52.531945",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 2,
+          "latest_time": "2026-10-30T07:08:52.531945",
+          "sample_items": [
+            "training/话术培训案例分析-售前正反对照10组",
+            "training/客服顾问式沟通培训-新增20例"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-15",
+      "name": "MDS分块20261030-process-cases",
+      "updated_at": "2026-10-30T07:06:56.683326",
+      "doc_count": 20,
+      "word_count": 517997,
+      "latest_doc_time": "2026-10-30T07:08:51.162507",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-03",
+          "count": 13,
+          "latest_time": "2026-10-30T07:08:46.880137",
+          "sample_items": [
+            "2026-10-03/F4-C060",
+            "2026-10-03/F4-C005",
+            "2026-10-03/F3-C098",
+            "2026-10-03/F3-C085",
+            "2026-10-03/F3-C065",
+            "2026-10-03/F3-C060",
+            "2026-10-03/F3-C038",
+            "2026-10-03/F3-C036",
+            "2026-10-03/F2-C076",
+            "2026-10-03/F2-C041",
+            "2026-10-03/F1-C040",
+            "2026-10-03/F1-C017"
+          ]
+        },
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-04",
+          "count": 7,
+          "latest_time": "2026-10-30T07:08:51.162507",
+          "sample_items": [
+            "2026-10-04/F5-C073",
+            "2026-10-04/F5-C053",
+            "2026-10-04/F3-C050",
+            "2026-10-04/F2-C083",
+            "2026-10-04/F2-C019",
+            "2026-10-04/F1-C081",
+            "2026-10-04/F1-C061"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-16",
+      "name": "MDS分块20261030-baseline-training",
+      "updated_at": "2026-10-30T06:53:56.234168",
+      "doc_count": 2,
+      "word_count": 23682,
+      "latest_doc_time": "2026-10-30T07:08:36.214934",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 2,
+          "latest_time": "2026-10-30T07:08:36.214934",
+          "sample_items": [
+            "training/话术培训案例分析-售前正反对照10组",
+            "training/客服顾问式沟通培训-新增20例"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-17",
+      "name": "MDS分块20261030-baseline-cases",
+      "updated_at": "2026-10-30T06:53:31.357086",
+      "doc_count": 20,
+      "word_count": 500555,
+      "latest_doc_time": "2026-10-30T07:08:34.578978",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-03",
+          "count": 13,
+          "latest_time": "2026-10-30T07:08:26.028101",
+          "sample_items": [
+            "2026-10-03/F4-C060",
+            "2026-10-03/F4-C005",
+            "2026-10-03/F3-C098",
+            "2026-10-03/F3-C085",
+            "2026-10-03/F3-C065",
+            "2026-10-03/F3-C060",
+            "2026-10-03/F3-C038",
+            "2026-10-03/F3-C036",
+            "2026-10-03/F2-C076",
+            "2026-10-03/F2-C041",
+            "2026-10-03/F1-C040",
+            "2026-10-03/F1-C017"
+          ]
+        },
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-04",
+          "count": 7,
+          "latest_time": "2026-10-30T07:08:34.578978",
+          "sample_items": [
+            "2026-10-04/F5-C073",
+            "2026-10-04/F5-C053",
+            "2026-10-04/F3-C050",
+            "2026-10-04/F2-C083",
+            "2026-10-04/F2-C019",
+            "2026-10-04/F1-C081",
+            "2026-10-04/F1-C061"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-18",
+      "name": "MDS标签试样20261030-training",
+      "updated_at": "2026-10-30T04:14:03.667903",
+      "doc_count": 1,
+      "word_count": 17,
+      "latest_doc_time": "2026-10-30T04:17:28.089412",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 1,
+          "latest_time": "2026-10-30T04:17:28.089412",
+          "sample_items": [
+            "training/合成接口试样"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-19",
+      "name": "MDS标签试样20261030-cases",
+      "updated_at": "2026-10-30T04:14:02.267323",
+      "doc_count": 1,
+      "word_count": 21,
+      "latest_doc_time": "2026-10-30T04:17:29.260893",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-24",
+          "count": 1,
+          "latest_time": "2026-10-30T04:17:29.260893",
+          "sample_items": [
+            "2026-10-24/F1-C001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-20",
+      "name": "MDS标签试样20261024-training",
+      "updated_at": "2026-10-24T04:22:06.493379",
+      "doc_count": 1,
+      "word_count": 17,
+      "latest_doc_time": "2026-10-24T04:22:06.88374",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 1,
+          "latest_time": "2026-10-24T04:22:06.88374",
+          "sample_items": [
+            "training/合成接口试样"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collection-21",
+      "name": "MDS标签试样20261024-cases",
+      "updated_at": "2026-10-24T04:22:06.358917",
+      "doc_count": 1,
+      "word_count": 21,
+      "latest_doc_time": "2026-10-24T04:22:06.88592",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-24",
+          "count": 1,
+          "latest_time": "2026-10-24T04:22:06.88592",
+          "sample_items": [
+            "2026-10-24/F1-C001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "name": "客服培训资料",
+      "updated_at": "2026-10-20T11:57:07.430991",
+      "doc_count": 7,
+      "word_count": 331257,
+      "latest_doc_time": "2026-11-19T08:37:47.728273",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "training",
+          "count": 7,
+          "latest_time": "2026-11-19T08:37:47.728273",
+          "sample_items": [
+            "training/紧急售后与高情绪安抚常用话术规范",
+            "training/话术培训案例分析-售前精选20例",
+            "training/话术培训案例分析-售前正反对照10组",
+            "training/未成交问题对话案例集",
+            "training/未成交问题对话案例集-9.20至10.2批次",
+            "training/未成交问题对话案例集-10.4新增批次",
+            "training/客服顾问式沟通培训-新增20例"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cases",
+      "name": "客服历史案例",
+      "updated_at": "2026-10-20T11:57:07.291129",
+      "doc_count": 41274,
+      "word_count": 30697336,
+      "latest_doc_time": "2026-12-26T02:38:27.305929",
+      "groups": [
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-04",
+          "count": 523,
+          "latest_time": "2026-10-30T04:31:57.390247",
+          "sample_items": [
+            "2026-10-04/F5-C130",
+            "2026-10-04/F5-C129",
+            "2026-10-04/F5-C128",
+            "2026-10-04/F5-C127",
+            "2026-10-04/F5-C126",
+            "2026-10-04/F5-C125",
+            "2026-10-04/F5-C124",
+            "2026-10-04/F5-C123",
+            "2026-10-04/F5-C122",
+            "2026-10-04/F5-C121",
+            "2026-10-04/F5-C120",
+            "2026-10-04/F5-C119"
+          ]
+        },
+        {
+          "prefix": "mds-kb",
+          "category": "2026-10-03",
+          "count": 399,
+          "latest_time": "2026-10-30T04:27:47.604751",
+          "sample_items": [
+            "2026-10-03/F4-C100",
+            "2026-10-03/F4-C099",
+            "2026-10-03/F4-C098",
+            "2026-10-03/F4-C097",
+            "2026-10-03/F4-C096",
+            "2026-10-03/F4-C095",
+            "2026-10-03/F4-C094",
+            "2026-10-03/F4-C093",
+            "2026-10-03/F4-C092",
+            "2026-10-03/F4-C091",
+            "2026-10-03/F4-C090",
+            "2026-10-03/F4-C089"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-04",
+          "count": 1,
+          "latest_time": "2026-11-24T04:13:55.975399",
+          "sample_items": [
+            "qn-history-group-04"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-03",
+          "count": 1,
+          "latest_time": "2026-11-21T09:34:28.296815",
+          "sample_items": [
+            "qn-history-group-03"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-10",
+          "count": 1,
+          "latest_time": "2026-11-23T07:09:25.289221",
+          "sample_items": [
+            "qn-history-group-10"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-05",
+          "count": 1,
+          "latest_time": "2026-11-21T09:34:30.211065",
+          "sample_items": [
+            "qn-history-group-05"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-07",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.169699",
+          "sample_items": [
+            "qn-history-group-07"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-15",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.181975",
+          "sample_items": [
+            "qn-history-group-15"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-08",
+          "count": 1,
+          "latest_time": "2026-12-09T16:42:46.161711",
+          "sample_items": [
+            "qn-history-group-08"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-09",
+          "count": 1,
+          "latest_time": "2026-11-23T07:09:25.284977",
+          "sample_items": [
+            "qn-history-group-09"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-22",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.217157",
+          "sample_items": [
+            "qn-history-group-22"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-11",
+          "count": 1,
+          "latest_time": "2026-11-23T07:09:25.292846",
+          "sample_items": [
+            "qn-history-group-11"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-12",
+          "count": 1,
+          "latest_time": "2026-11-23T10:38:07.999954",
+          "sample_items": [
+            "qn-history-group-12"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-13",
+          "count": 1,
+          "latest_time": "2026-12-09T11:24:50.401168",
+          "sample_items": [
+            "qn-history-group-13"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-14",
+          "count": 1,
+          "latest_time": "2026-11-24T04:13:56.002865",
+          "sample_items": [
+            "qn-history-group-14"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-06",
+          "count": 1,
+          "latest_time": "2026-11-21T09:34:31.770556",
+          "sample_items": [
+            "qn-history-group-06"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-16",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.186577",
+          "sample_items": [
+            "qn-history-group-16"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-17",
+          "count": 1,
+          "latest_time": "2026-11-23T07:09:25.296477",
+          "sample_items": [
+            "qn-history-group-17"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-18",
+          "count": 1,
+          "latest_time": "2026-11-23T10:38:08.033529",
+          "sample_items": [
+            "qn-history-group-18"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-19",
+          "count": 1,
+          "latest_time": "2026-12-09T15:24:02.645734",
+          "sample_items": [
+            "qn-history-group-19"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-20",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.19338",
+          "sample_items": [
+            "qn-history-group-20"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-21",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.207879",
+          "sample_items": [
+            "qn-history-group-21"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-02",
+          "count": 1,
+          "latest_time": "2026-11-21T09:34:25.955924",
+          "sample_items": [
+            "qn-history-group-02"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-23",
+          "count": 1,
+          "latest_time": "2026-11-21T09:44:55.222945",
+          "sample_items": [
+            "qn-history-group-23"
+          ]
+        },
+        {
+          "prefix": "mds-qn",
+          "category": "qn-history-group-01",
+          "count": 1,
+          "latest_time": "2026-11-23T07:09:25.27657",
+          "sample_items": [
+            "qn-history-group-01"
+          ]
+        }
+      ]
+    }
+  ],
+  "live_metrics": {
+    "catalog_series_count": 420,
+    "catalog_type_count": 28,
+    "top_product_types": [
+      {
+        "type": "弹簧床垫",
+        "count": 169
+      },
+      {
+        "type": "黄麻薄垫",
+        "count": 70
+      },
+      {
+        "type": "全拆床垫",
+        "count": 24
+      },
+      {
+        "type": "柜类",
+        "count": 22
+      },
+      {
+        "type": "床架",
+        "count": 21
+      },
+      {
+        "type": "加硬神器",
+        "count": 16
+      },
+      {
+        "type": "儿童薄垫",
+        "count": 13
+      },
+      {
+        "type": "枕头",
+        "count": 11
+      },
+      {
+        "type": "手工垫",
+        "count": 10
+      },
+      {
+        "type": "学生垫",
+        "count": 9
+      },
+      {
+        "type": "儿童弹簧垫",
+        "count": 8
+      },
+      {
+        "type": "折叠床垫",
+        "count": 8
+      },
+      {
+        "type": "内裤",
+        "count": 7
+      },
+      {
+        "type": "色样",
+        "count": 7
+      },
+      {
+        "type": "黄麻厚垫",
+        "count": 7
+      },
+      {
+        "type": "袜子",
+        "count": 4
+      },
+      {
+        "type": "夏凉被",
+        "count": 3
+      },
+      {
+        "type": "婴儿垫",
+        "count": 2
+      },
+      {
+        "type": "家居服",
+        "count": 2
+      },
+      {
+        "type": "床笠",
+        "count": 2
+      },
+      {
+        "type": "椰棕床垫",
+        "count": 2
+      },
+      {
+        "type": "清洁类",
+        "count": 2
+      },
+      {
+        "type": "U型枕",
+        "count": 1
+      },
+      {
+        "type": "四件套",
+        "count": 1
+      },
+      {
+        "type": "坐垫",
+        "count": 1
+      },
+      {
+        "type": "手提袋",
+        "count": 1
+      },
+      {
+        "type": "护理类",
+        "count": 1
+      },
+      {
+        "type": "沙发床",
+        "count": 1
+      }
+    ],
+    "qc_report_doc_count": 116,
+    "qc_covered_series": [
+      "豆芽",
+      "豆苗",
+      "豆芽4.0",
+      "豆7",
+      "护脊宝",
+      "豆双",
+      "豆荚",
+      "豆C",
+      "方程式"
+    ],
+    "qc_card_doc_count": 181,
+    "fees_93_doc_count": 22,
+    "manual_105_doc_count": 32,
+    "archive_310_doc_count": 91,
+    "conflicts_count": 8,
+    "retired_count": 29,
+    "formal_objects": [
+      {
+        "key": "fees-current-9.3/visual/mattress-fees",
+        "title": "床垫定制收费主表",
+        "role": "fee_table",
+        "parts_count": 8,
+        "aliases": [
+          "定制收费",
+          "定制内材",
+          "定制尺寸",
+          "乳胶加厚"
+        ]
+      },
+      {
+        "key": "fees-current-9.3/visual/order-remark-format",
+        "title": "订单定制备注规范",
+        "role": "note",
+        "parts_count": 1,
+        "aliases": [
+          "订单备注",
+          "备注规范",
+          "定制单备注"
+        ]
+      },
+      {
+        "key": "fees-current-9.3/visual/bed-frame-fees",
+        "title": "床架定制收费表",
+        "role": "fee_table",
+        "parts_count": 4,
+        "aliases": [
+          "床架定制收费表"
+        ]
+      },
+      {
+        "key": "fees-current-9.3/visual/bed-component-prices",
+        "title": "床拆分售卖价",
+        "role": "fee_table",
+        "parts_count": 9,
+        "aliases": [
+          "床拆分售卖价"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/follow-up-work",
+        "title": "跟单工作责任分配",
+        "role": "procedure",
+        "parts_count": 1,
+        "aliases": [
+          "跟单工作责任分配"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/delay-report",
+        "title": "千牛平台延迟报备完整SOP",
+        "role": "procedure",
+        "parts_count": 1,
+        "aliases": [
+          "千牛",
+          "平台延期报备",
+          "延迟发货",
+          "等通知"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/order-marking",
+        "title": "订单旗帜与备注要求",
+        "role": "note",
+        "parts_count": 1,
+        "aliases": [
+          "订单旗帜与备注要求"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/internal-notices",
+        "title": "内部通知与账号/价格规范",
+        "role": "reference",
+        "parts_count": 2,
+        "aliases": [
+          "内部通知与账号/价格规范"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/conversation-training",
+        "title": "话术核心心法",
+        "role": "reference",
+        "parts_count": 3,
+        "aliases": [
+          "话术核心心法"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/order-attribution",
+        "title": "客服订单归属规则",
+        "role": "procedure",
+        "parts_count": 1,
+        "aliases": [
+          "客服订单归属规则"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-madas-spring",
+        "title": "麻大师工厂（弹簧垫）",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "麻大师工厂（弹簧垫）"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-madas-jute",
+        "title": "麻大师工厂（黄麻垫）",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "麻大师工厂（黄麻垫）"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-moon-removable",
+        "title": "月恩2厂全拆款",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "月恩2厂全拆款"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-moon-handmade",
+        "title": "月恩2厂手工款",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "月恩2厂手工款"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-yingyue",
+        "title": "迎悦工厂产品",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "迎悦工厂产品"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-yeren",
+        "title": "野人山棕",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "野人山棕"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-dream",
+        "title": "梦享家",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "梦享家"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-accessories",
+        "title": "周边商品工厂",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "周边商品工厂"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-bed-main",
+        "title": "维梦思床架工厂",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "维梦思床架工厂"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-huashu",
+        "title": "华帅榉木床架",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "华帅榉木床架"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-pull-out",
+        "title": "迎悦抽拉床",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "迎悦抽拉床"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-bolu",
+        "title": "柏麓盛焰床架工厂",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "柏麓盛焰床架工厂"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/factory-logistics",
+        "title": "工厂页渠道物流与补充说明",
+        "role": "note",
+        "parts_count": 1,
+        "aliases": [
+          "工厂页渠道物流与补充说明"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/details",
+        "title": "细节同步左侧规则",
+        "role": "reference",
+        "parts_count": 4,
+        "aliases": [
+          "细节同步左侧规则"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/dispatch-mattresses",
+        "title": "床垫商品审核工厂与发货时效",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "床垫商品审核工厂与发货时效"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/dispatch-accessories",
+        "title": "周边商品审核工厂与发货时效",
+        "role": "product_table",
+        "parts_count": 1,
+        "aliases": [
+          "周边商品审核工厂与发货时效"
+        ]
+      },
+      {
+        "key": "manual-10.5/visual/folding",
+        "title": "折叠方式与内套",
+        "role": "product_table",
+        "parts_count": 4,
+        "aliases": [
+          "折叠方式与内套"
+        ]
+      }
+    ],
+    "training_doc_count": 7,
+    "training_docs": [
+      "training/紧急售后与高情绪安抚常用话术规范",
+      "training/话术培训案例分析-售前精选20例",
+      "training/话术培训案例分析-售前正反对照10组",
+      "training/未成交问题对话案例集",
+      "training/未成交问题对话案例集-9.20至10.2批次",
+      "training/未成交问题对话案例集-10.4新增批次",
+      "training/客服顾问式沟通培训-新增20例"
+    ],
+    "history_cases_total": 41274,
+    "history_cases_groups": [
+      {
+        "prefix": "mds-kb",
+        "category": "2026-10-04",
+        "count": 523,
+        "latest_time": "2026-10-30T04:31:57.390247",
+        "sample_items": [
+          "2026-10-04/F5-C130",
+          "2026-10-04/F5-C129",
+          "2026-10-04/F5-C128",
+          "2026-10-04/F5-C127",
+          "2026-10-04/F5-C126",
+          "2026-10-04/F5-C125",
+          "2026-10-04/F5-C124",
+          "2026-10-04/F5-C123",
+          "2026-10-04/F5-C122",
+          "2026-10-04/F5-C121",
+          "2026-10-04/F5-C120",
+          "2026-10-04/F5-C119"
+        ]
+      },
+      {
+        "prefix": "mds-kb",
+        "category": "2026-10-03",
+        "count": 399,
+        "latest_time": "2026-10-30T04:27:47.604751",
+        "sample_items": [
+          "2026-10-03/F4-C100",
+          "2026-10-03/F4-C099",
+          "2026-10-03/F4-C098",
+          "2026-10-03/F4-C097",
+          "2026-10-03/F4-C096",
+          "2026-10-03/F4-C095",
+          "2026-10-03/F4-C094",
+          "2026-10-03/F4-C093",
+          "2026-10-03/F4-C092",
+          "2026-10-03/F4-C091",
+          "2026-10-03/F4-C090",
+          "2026-10-03/F4-C089"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-04",
+        "count": 1,
+        "latest_time": "2026-11-24T04:13:55.975399",
+        "sample_items": [
+          "qn-history-group-04"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-03",
+        "count": 1,
+        "latest_time": "2026-11-21T09:34:28.296815",
+        "sample_items": [
+          "qn-history-group-03"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-10",
+        "count": 1,
+        "latest_time": "2026-11-23T07:09:25.289221",
+        "sample_items": [
+          "qn-history-group-10"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-05",
+        "count": 1,
+        "latest_time": "2026-11-21T09:34:30.211065",
+        "sample_items": [
+          "qn-history-group-05"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-07",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.169699",
+        "sample_items": [
+          "qn-history-group-07"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-15",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.181975",
+        "sample_items": [
+          "qn-history-group-15"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-08",
+        "count": 1,
+        "latest_time": "2026-12-09T16:42:46.161711",
+        "sample_items": [
+          "qn-history-group-08"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-09",
+        "count": 1,
+        "latest_time": "2026-11-23T07:09:25.284977",
+        "sample_items": [
+          "qn-history-group-09"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-22",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.217157",
+        "sample_items": [
+          "qn-history-group-22"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-11",
+        "count": 1,
+        "latest_time": "2026-11-23T07:09:25.292846",
+        "sample_items": [
+          "qn-history-group-11"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-12",
+        "count": 1,
+        "latest_time": "2026-11-23T10:38:07.999954",
+        "sample_items": [
+          "qn-history-group-12"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-13",
+        "count": 1,
+        "latest_time": "2026-12-09T11:24:50.401168",
+        "sample_items": [
+          "qn-history-group-13"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-14",
+        "count": 1,
+        "latest_time": "2026-11-24T04:13:56.002865",
+        "sample_items": [
+          "qn-history-group-14"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-06",
+        "count": 1,
+        "latest_time": "2026-11-21T09:34:31.770556",
+        "sample_items": [
+          "qn-history-group-06"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-16",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.186577",
+        "sample_items": [
+          "qn-history-group-16"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-17",
+        "count": 1,
+        "latest_time": "2026-11-23T07:09:25.296477",
+        "sample_items": [
+          "qn-history-group-17"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-18",
+        "count": 1,
+        "latest_time": "2026-11-23T10:38:08.033529",
+        "sample_items": [
+          "qn-history-group-18"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-19",
+        "count": 1,
+        "latest_time": "2026-12-09T15:24:02.645734",
+        "sample_items": [
+          "qn-history-group-19"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-20",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.19338",
+        "sample_items": [
+          "qn-history-group-20"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-21",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.207879",
+        "sample_items": [
+          "qn-history-group-21"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-02",
+        "count": 1,
+        "latest_time": "2026-11-21T09:34:25.955924",
+        "sample_items": [
+          "qn-history-group-02"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-23",
+        "count": 1,
+        "latest_time": "2026-11-21T09:44:55.222945",
+        "sample_items": [
+          "qn-history-group-23"
+        ]
+      },
+      {
+        "prefix": "mds-qn",
+        "category": "qn-history-group-01",
+        "count": 1,
+        "latest_time": "2026-11-23T07:09:25.27657",
+        "sample_items": [
+          "qn-history-group-01"
+        ]
+      }
+    ]
+  }
+}

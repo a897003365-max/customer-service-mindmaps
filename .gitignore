@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+*.key
+*.pem
+.env*
+*.local.json
+*.local
+.vscode/
+.DS_Store

@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-sync="snapshot">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>麻大师 Dify 客服助手 · 意图分类交互式思维导图</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    :root {
+      --bg-canvas: #f8fafc;
+      --grid-dot: #cbd5e1;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .canvas-bg {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--grid-dot) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+    .mindmap-node {
+      position: absolute;
+      transform: translate(0, -50%);
+      transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1), left 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+    .mindmap-edge {
+      transition: d 0.28s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Header & Global Controls -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 shadow-sm">
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Title & Metadata Badge -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
+          MDS
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">麻大师 Dify 客服助手 · 意图分类思维导图</h1>
+            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-50 text-blue-700 border border-blue-200 mono">Dify · 意图路由</span>
+            <span id="liveSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="liveSyncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="liveSyncText">正在读取快照</span>
+            </span>
+            <button id="btnManualSync" type="button" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">
+              ↻ 重新读取数据
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            顶层 2 大模式 · 接待回复 9 类客户意图 (TOPICS) · 资料问答 3 级 12 分支 (细分 18 类子意图) · 独立评价工作流 3 类
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Search -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 sm:flex-initial sm:w-64">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜索意图、节点ID、正则词(如: 甲醛 / 退换)..."
+            class="w-full pl-8 pr-7 py-1.5 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/70 focus:bg-white rounded-lg border border-slate-200 focus:border-blue-500 focus:outline-none transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <button
+            id="clearSearchBtn"
+            type="button"
+            title="清空搜索"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1"
+          >
+            ✕
+          </button>
+          <!-- Search Dropdown -->
+          <div id="searchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-slate-200 max-h-72 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Main View Segmented Control -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="tabMindmap" type="button" class="px-3 py-1 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition">
+            思维导图
+          </button>
+          <button id="tabSimulator" type="button" class="px-3 py-1 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
+            路由模拟器
+          </button>
+          <button id="tabTable" type="button" class="px-3 py-1 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
+            全量意图字典
+          </button>
+          <button id="tabSync" type="button" class="px-3 py-1 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            知识库同步看板
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Branch Filter Bar (Mindmap Mode) -->
+    <div id="mindmapToolbar" class="max-w-[1600px] mx-auto pt-2.5 mt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium text-slate-400 mr-1">快速聚焦：</span>
+        <button type="button" data-focus="root" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-900 text-white transition">
+          全部全景
+        </button>
+        <button type="button" data-focus="mode_service" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+          接待回复 · 9类客户意图
+        </button>
+        <button type="button" data-focus="stage1_catalog" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+          一级：商品与质检 (5分支)
+        </button>
+        <button type="button" data-focus="stage2_material" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          二级：资料与收费 (6模式)
+        </button>
+        <button type="button" data-focus="stage3_quotes" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition">
+          三级：证据与拟稿 (9场景)
+        </button>
+        <button type="button" data-focus="other_workflows" class="focus-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">
+          其他客服工作流 (2个)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btnExpandAll" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          展开全部
+        </button>
+        <button id="btnCollapseL2" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          仅展示骨干节点
+        </button>
+        <button id="btnCollapseKbLeaves" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          收起知识库叶子
+        </button>
+        <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+        <button id="btnZoomOut" type="button" title="缩小" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">−</button>
+        <span id="zoomLabel" class="text-xs mono text-slate-600 w-12 text-center">100%</span>
+        <button id="btnZoomIn" type="button" title="放大" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">+</button>
+        <button id="btnResetView" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          重置视角
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col max-w-[1600px] w-full mx-auto">
+
+    <!-- VIEW 1: Interactive Mindmap Canvas + Inspector Sidebar -->
+    <section id="viewMindmap" class="flex-1 flex flex-col lg:flex-row min-h-[760px] relative">
+      <!-- Interactive Canvas Area -->
+      <div id="canvasViewport" class="flex-1 canvas-bg relative overflow-hidden cursor-grab active:cursor-grabbing min-h-[540px] lg:min-h-[760px] border-b lg:border-b-0 lg:border-r border-slate-200">
+        <!-- Transform Container -->
+        <div id="canvasStage" class="absolute left-0 top-0 origin-top-left" style="width: 2800px; height: 2400px;">
+          <svg id="edgesSvg" class="absolute inset-0 w-full h-full pointer-events-none" width="2800" height="2400" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="nodesLayer" class="absolute inset-0 w-full h-full"></div>
+        </div>
+
+        <!-- Floating Legend & Help Tip -->
+        <div class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur rounded-xl border border-slate-200 px-3 py-2 shadow-sm flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>接待回复 (9类意图)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>一级商品与质检 (5分支)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>二级资料与收费 (6模式)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>三级证据与拟稿 (9场景)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>独立工作流</span>
+          <span class="text-slate-400 hidden sm:inline">| 点击节点看正则详情 · 点击右侧数字按钮展开/收起 · 拖拽画布平移</span>
+        </div>
+      </div>
+
+      <!-- Right Node Detail Inspector -->
+      <aside class="w-full lg:w-[410px] xl:w-[440px] bg-white flex flex-col shrink-0">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <div>
+            <span id="detailBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">
+              核心根节点
+            </span>
+            <h2 id="detailTitle" class="text-base font-bold text-slate-900 mt-1">麻大师 Dify 客服助手体系</h2>
+          </div>
+          <span id="detailNodeId" class="mono text-xs px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">
+            聊天机器人
+          </span>
+        </div>
+
+        <div class="p-4 flex-1 overflow-y-auto space-y-4 text-sm">
+          <!-- Breadcrumb Path -->
+          <div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">所属路径</div>
+            <div id="detailPath" class="flex flex-wrap items-center gap-1 text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-200/80"></div>
+          </div>
+
+          <!-- Summary Description -->
+          <div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">功能与分流说明</div>
+            <p id="detailDesc" class="text-slate-700 leading-relaxed text-xs sm:text-sm bg-slate-50/60 p-3 rounded-xl border border-slate-200/80"></p>
+          </div>
+
+          <!-- Workflow Metadata Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-400">Dify 节点类型</div>
+              <div id="detailType" class="font-semibold text-xs sm:text-sm text-slate-800 mt-0.5 mono">-</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-400">关联代码函数 / 变量</div>
+              <div id="detailFunc" class="font-semibold text-xs sm:text-sm text-slate-800 mt-0.5 mono truncate">-</div>
+            </div>
+          </div>
+
+          <!-- Live Dify Knowledge Base Binding Box -->
+          <div id="detailKbWrap" class="hidden">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">关联 Dify 知识库与实时映射</span>
+              <span id="detailKbSyncFlag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">同步</span>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">绑定知识库：</span>
+                <span id="detailKbName" class="font-bold text-slate-900 text-right">-</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">检索节点 / Dataset ID：</span>
+                <span id="detailKbNode" class="mono text-[11px] text-slate-700 text-right">-</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">启用文档篇数 / 最近更新：</span>
+                <span id="detailKbStats" class="mono font-semibold text-emerald-800 text-right">-</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">文档命名前缀映射规则：</span>
+                <span id="detailKbRule" class="mono text-[11px] text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">-</span>
+              </div>
+              <div id="detailKbDrift" class="pt-1.5 border-t border-emerald-200/70 text-[11px] text-slate-600 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Trigger Regex / Condition Box -->
+          <div id="detailRegexWrap">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">触发条件 / 正则表达式</span>
+              <button id="btnCopyRegex" type="button" class="text-xs text-blue-600 hover:text-blue-800 font-medium">
+                复制规则
+              </button>
+            </div>
+            <pre id="detailRegex" class="mono text-xs bg-slate-900 text-emerald-300 p-3 rounded-xl overflow-x-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+          </div>
+
+          <!-- Associated Parameters / Downstream Action -->
+          <div id="detailExtraWrap">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">关联提取参数 / 下游节点</div>
+            <div id="detailExtra" class="text-xs text-slate-700 bg-blue-50/50 border border-blue-200/70 rounded-xl p-3 leading-relaxed"></div>
+          </div>
+
+          <!-- Children Quick Jump -->
+          <div id="detailChildrenWrap">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">下属子分支 / 意图项</span>
+              <span id="detailChildrenCount" class="text-xs text-slate-400"></span>
+            </div>
+            <div id="detailChildrenList" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: Interactive Route Simulator -->
+    <section id="viewSimulator" class="hidden flex-1 p-4 sm:p-6 space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">客服助手 · 意图路由实时模拟器</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              复刻线上 <span class="mono">mds_service_prepare</span>、<span class="mono">mds_catalog_prepare</span>、<span class="mono">mds_material_prepare</span> 与 <span class="mono">mds_exact_quotes</span> 的真实正则判定链路
+            </p>
+          </div>
+          <!-- Purpose Selector -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500">模拟入口模式：</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button id="simPurposeService" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm transition">
+                接待回复 (service)
+              </button>
+              <button id="simPurposeGeneral" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                资料问答 (general)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset Sample Prompts -->
+        <div class="mt-4">
+          <div class="text-xs font-medium text-slate-400 mb-2">点击填充真实测试语料（自动切换对应模式）：</div>
+          <div class="flex flex-wrap gap-1.5" id="simPresets"></div>
+        </div>
+
+        <!-- Query Input -->
+        <div class="mt-4 flex flex-col sm:flex-row gap-3">
+          <textarea
+            id="simInput"
+            rows="3"
+            class="flex-1 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none p-3 text-sm text-slate-800"
+            placeholder="输入客户原话或内部客服提问，例如：客户问：运费多少钱？什么时候能发货？尺寸改为150*200cm..."
+          >客户问：退货运费多少钱？怎么上门取件？这个床垫有点异味能不能退货？已知信息：尺寸 180×200cm，运费 120元，订单尚未查单，已承诺今天下午6点前向客户反馈。</textarea>
+          <div class="flex sm:flex-col justify-end gap-2">
+            <button id="btnRunSim" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+              执行意图诊断
+            </button>
+            <button id="btnLocateInMap" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
+              在导图中定位命中节点 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulation Output Cards -->
+      <div id="simResultArea" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 3: Full Intent Dictionary Table -->
+    <section id="viewTable" class="hidden flex-1 p-4 sm:p-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Dify 客服助手全量意图与路由规则字典</h2>
+            <p class="text-xs text-slate-500 mt-0.5">支持按层级筛选并一键跳转到思维导图节点</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tableCategoryFilter" class="text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 focus:outline-none focus:border-blue-500">
+              <option value="all">全部模块与层级</option>
+              <option value="接待回复">接待回复 (9类 TOPICS + 参数)</option>
+              <option value="一级：商品与质检">一级：商品档案与质检 (5分支)</option>
+              <option value="二级：资料与收费">二级：资料版本与收费 (6模式)</option>
+              <option value="三级：证据直读">三级 A：原话与证据直读 (7场景)</option>
+              <option value="三级：LLM拟稿与兜底">三级 B：客户求助与安全兜底 (9场景)</option>
+              <option value="独立客服工作流">独立工作流：客户评价与考核</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">所属模块</th>
+                <th class="py-3 px-4 font-semibold">意图 / 分支名称</th>
+                <th class="py-3 px-4 font-semibold">Dify 节点 / 代码标识</th>
+                <th class="py-3 px-4 font-semibold">触发关键词 / 正则规则</th>
+                <th class="py-3 px-4 font-semibold">提取参数 / 处理动作</th>
+                <th class="py-3 px-4 font-semibold text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="intentTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Dify Knowledge Base Live Sync & Mapping Dashboard -->
+    <section id="viewSync" class="hidden flex-1 p-4 sm:p-6 space-y-6">
+      <!-- Top Banner: Sync Status + Interactive Live Update Test -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Dify 知识库 ⇄ 意图思维导图 映射与同步看板</h2>
+              <span id="syncPanelHashBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mono">
+                正在读取快照
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              默认展示仓库中的知识库快照。可导入 JSON，或配置自己的 Dify 数据源后同步。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btnTriggerLiveSync" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              ↻ 重新读取数据
+            </button>
+            <button id="btnSimulateKbUpdate" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              ⚡ 模拟知识库新增文档并查看导图同步
+            </button>
+            <label for="fileImportSyncJson" class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium border border-slate-200 transition inline-flex items-center gap-1">
+              📥 导入同步 JSON 快照
+              <input id="fileImportSyncJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btnResetKbSim" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+              还原知识库快照
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs text-slate-500 font-medium">主工作流绑定检索节点</div>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-2xl font-bold text-slate-900 mono" id="kpiKrNodes">10 个</span>
+              <span class="text-xs text-blue-700 font-medium">关联 6 大核心知识库</span>
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500 mono" id="kpiWfVersion">读取中</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200/80">
+            <div class="text-xs text-blue-700 font-medium">商品档案与质检知识库总篇数</div>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-2xl font-bold text-slate-900 mono" id="kpiProductDocs">—</span>
+              <span class="text-xs text-emerald-700 font-semibold">—</span>
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500">映射至「第一级：商品与质检」4 个子分支</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200/80">
+            <div class="text-xs text-indigo-700 font-medium">正式业务收费与手册条款数</div>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-2xl font-bold text-slate-900 mono" id="kpiMaterialDocs">145 篇</span>
+              <span class="text-xs text-indigo-700 font-semibold">现行 54 + 归档 91</span>
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500">映射至「第二级：资料与收费」6 个子模式</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-200/80">
+            <div class="text-xs text-purple-700 font-medium">历史对话案例与培训资料库</div>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-2xl font-bold text-slate-900 mono" id="kpiCaseDocs">—</span>
+              <span class="text-xs text-purple-700 font-semibold">—</span>
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500">映射至「接待回复」与「第三级：证据直读」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section A: Dual-Track Consistency / Drift Detection + 6 Datasets Live Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 5 Cols: Dual-Track Consistency Monitor -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">双轨同步校验（知识库 vs 工作流内嵌字典）</h3>
+              <span class="text-xs font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">核心防漏机制</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              麻大师 Dify 工作流采用<strong>「代码节点内嵌压缩索引 (<span class="mono">zlib+base64 CATALOG</span>) + 知识库向量检索 (<span class="mono">knowledge-retrieval</span>)」</strong>双轨架构。当您在 Dify 网页端更新知识库文档时，看板不仅自动刷新思维导图，还会实时比对工作流代码节点中的 <span class="mono">CATALOG</span> 是否已同步编译，防止只改知识库而未更新路由索引！
+            </p>
+            <div id="driftCheckCards" class="mt-4 space-y-3"></div>
+          </div>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-900 text-slate-200 text-xs leading-relaxed">
+            <div class="font-semibold text-emerald-400 mb-1">💡 规定样式自动渲染准则（Style Contract）</div>
+            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+              <li><strong>色彩继承</strong>：一级商品用 <span class="text-blue-400">Blue</span>、二级资料用 <span class="text-indigo-400">Indigo</span>、三级证据用 <span class="text-purple-400">Purple</span>、接待模式用 <span class="text-emerald-400">Emerald</span>。</li>
+              <li><strong>卡片规格</strong>：固定宽度 <span class="mono">252px</span>、圆角 <span class="mono">rounded-2xl</span>、顶部显示关联知识库篇数胶囊徽章 (<span class="mono">📚 库名 · N篇</span>)。</li>
+              <li><strong>无感增量挂载</strong>：知识库新增分类或文档时，按文档名前缀（<span class="mono">prefix|category/name|hash</span>）自动归入对应意图节点下作为可展开的 4 级子树，保持用户当前画布缩放与展开状态不变。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: deterministic Mapping Rule Matrix -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-200">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Dify 知识库 → 思维导图节点确定性映射表（6 大核心库）</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              根据 <span class="mono">workflows.graph.nodes[type="knowledge-retrieval"].dataset_ids</span> 与 <span class="mono">documents.name</span> 前缀规则自动挂载到对应导图节点
+            </p>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-3 px-3.5 font-semibold">Dify 知识库名称</th>
+                  <th class="py-3 px-3.5 font-semibold">文档前缀命名规范</th>
+                  <th class="py-3 px-3.5 font-semibold">实时启用篇数</th>
+                  <th class="py-3 px-3.5 font-semibold">绑定的工作流检索节点</th>
+                  <th class="py-3 px-3.5 font-semibold">映射挂载的思维导图节点</th>
+                  <th class="py-3 px-3.5 font-semibold text-right">定位</th>
+                </tr>
+              </thead>
+              <tbody id="kbMappingTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg">
+    已复制到剪贴板
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED MINDMAP TREE DATA (from Dify workflow chat-workflow)
+    // =========================================================================
+    const MINDMAP_DATA = {
+      id: "root",
+      title: "麻大师 Dify 客服助手体系",
+      subtitle: "mds_service_route + 多级代码路由",
+      category: "核心根节点",
+      color: "slate",
+      nodeId: "start -> mds_service_route",
+      nodeType: "start / if-else",
+      funcName: "POST /api/v1/ai/chat",
+      regex: "inputs.service_mode == 'service' ? 接待回复 : 资料问答",
+      desc: "麻大师 Dify 客服对话流。后端 /api/v1/ai/chat 根据前端选择的用途（purpose）注入 service_mode，在入口处分为「接待回复」与「资料问答」两大主线；此外还有独立的「客户评价处理工作流」和「客服考核工作流」。",
+      extra: "包含 2 大顶层模式、接待回复 9 类客户问题意图 (TOPICS)、资料问答 3 级 12 个工作流路由分支（细分 18 种代码子意图），以及客户评价工作流 3 个分类分支。",
+      collapsed: false,
+      children: [
+        {
+          id: "mode_service",
+          title: "① 接待回复模式 (service)",
+          subtitle: "9类客户意图 + 7类参数 + 6类时间",
+          category: "接待回复",
+          color: "emerald",
+          nodeId: "mds_service_prepare -> mds_service_llm",
+          nodeType: "code -> llm -> code",
+          funcName: "prepare() / validate_reply()",
+          regex: "service_mode == 'service'",
+          desc: "面向当前正在接待的客户拟定简短直接的客服回复（60~150字）并列出内部需核实事项（checks 最多2项）。先由 mds_service_prepare 提取结构化事实与客户问句，再经 mds_service_knowledge 检索、mds_service_llm 生成 JSON 片段，最后由 mds_service_display 校验每个客户问题的意图覆盖度与数字/时间/政策合规性。",
+          extra: "输出协议：{\"segments\":[{\"question\":\"...\",\"text\":\"...\"}],\"checks\":[\"...\"]}，绑定 run_id 校验完整性。",
+          collapsed: false,
+          children: [
+            {
+              id: "service_stage",
+              title: "交易阶段意图判定 (售前/售中/售后)",
+              subtitle: "已同步线上 Dify · 混合模式（纯情绪固定话术 + 复合诉求 LLM 动态生成）",
+              kbBadge: "🟢 已上线 Dify (mds_service_prepare + llm)",
+              category: "接待回复",
+              color: "emerald",
+              nodeId: "customer_stage (presale / fulfillment / aftersale / mixed)",
+              nodeType: "stage-classifier",
+              funcName: "classifyCustomerStage()",
+              regex: "四层优先级：显式交易状态 > 售后风险词(排除假设疑问) > 售中履约词 > 售前选款/询价词",
+              desc: "在接待回复拟稿前增加交易阶段判定，用于指导模型选择对应话术口径、追问方向与合规护栏（避免售前顾虑当售后投诉处理，或售中催发漏说订单尚未查询）。",
+              extra: "可在「路由模拟器」标签页直接粘贴千牛原话测试分类结果与命中依据。",
+              collapsed: true,
+              children: [
+                {
+                  id: "stage_presale",
+                  title: "🟢 售前问题 (presale)",
+                  subtitle: "下单前选款 / 定制报价 / 材质质检 / 假设顾虑",
+                  category: "交易阶段",
+                  color: "emerald",
+                  nodeId: "customer_stage == 'presale'",
+                  funcName: "售前口径指引",
+                  regex: "推荐|选款|软硬|尺寸|定制|多少钱|报价|甲醛|质检|会不会有异味|能不能机洗",
+                  desc: "聚焦选品推荐、规格定制报价、质检材质答疑与购买顾虑消除；不套用退换审批/签收核实话术。"
+                },
+                {
+                  id: "stage_fulfillment",
+                  title: "🔵 售中履约 (fulfillment)",
+                  subtitle: "已下单未签收：排产 / 催发货 / 改地址 / 开票",
+                  category: "交易阶段",
+                  color: "blue",
+                  nodeId: "customer_stage == 'fulfillment'",
+                  funcName: "售中履约口径指引",
+                  regex: "已付款|已下单|排产|发货了吗|什么时候发|催发货|物流|延迟报备|改地址|改包装|开票",
+                  desc: "直接聚焦排产、发货、改地址/改包装、延期报备或开票的核实推进；无需呈现“订单尚未查询”等废话，不编造固定日期。"
+                },
+                {
+                  id: "stage_aftersale_urgent",
+                  title: "🔴 紧急售后 · 负面情绪/投诉预警 (aftersale_urgent)",
+                  subtitle: "最高优先级：差评 / 投诉 / 平台介入 / 强烈不满情绪",
+                  category: "交易阶段",
+                  color: "amber",
+                  nodeId: "customer_stage == 'aftersale_urgent'",
+                  funcName: "紧急售后降温与升级口径指引",
+                  regex: "差评|投诉|举报|12315|平台介入|找小二|曝光|垃圾|骗人|太差|态度差|敷衍|生气|气死|失望|后悔买",
+                  desc: "最高优先级触发：第一时间降温安抚、不争辩不敷衍，明确核实动作与下一步推进，不擅自承诺赔付或免责，并提示人工/售后主管优先介入。"
+                },
+                {
+                  id: "stage_aftersale",
+                  title: "🟠 售后问题 (aftersale)",
+                  subtitle: "签收/使用后：退换退款 / 异味霉变 / 取件 / 质保",
+                  category: "交易阶段",
+                  color: "amber",
+                  nodeId: "customer_stage == 'aftersale'",
+                  funcName: "售后口径指引",
+                  regex: "已签收|收到货|睡了|退货|退换|退款|上门取件|揽收|寄回|异味|发霉|塌陷|质保|赔付",
+                  desc: "先承接反馈（用「您反馈/您提到」，不做质量/身体不适因果定责），区分费用金额与承担方，明确退换与取件/打包核实项，不擅自承诺免费或审批通过。"
+                },
+                {
+                  id: "stage_mixed",
+                  title: "🟣 售前+售后复合 (mixed)",
+                  subtitle: "同一轮同时涉及旧单售后与明确「另购新单」选款",
+                  category: "交易阶段",
+                  color: "purple",
+                  nodeId: "customer_stage == 'mixed'",
+                  funcName: "两段式复合口径指引",
+                  regex: "同时命中售后强信号与售前选款/定制强信号",
+                  desc: "采用两段式回应：先交代当前订单/售后处理与待核实项，再衔接换款、加配或改制方案，避免漏答任意一侧。"
+                }
+              ]
+            },
+            {
+              id: "service_topics",
+              title: "9 类客户问题意图 (TOPICS)",
+              subtitle: "逐题核对回复是否覆盖客户诉求",
+              category: "接待回复",
+              color: "emerald",
+              nodeId: "mds_service_prepare / mds_service_display",
+              nodeType: "code (TOPICS dict)",
+              funcName: "TOPICS[9] 覆盖度校验",
+              regex: "topics = {name for name, pattern in TOPICS.items() if re.search(pattern, question)}",
+              desc: "系统从客户文本中提取所有问句（current_questions），用 TOPICS 字典识别每个问句包含哪几类业务意图，并强制要求 LLM 对应片段（reply_quote）也必须命中相同 TOPICS 类别，否则报错「客户问题尚未得到对应回应」。",
+              extra: "共划分 9 个标准客户问题意图类别（点击右侧展开查看全部 9 类明细）。",
+              collapsed: false,
+              children: [
+                {
+                  id: "topic_fee",
+                  title: "1. 费用意图",
+                  subtitle: "运费 / 退货费 / 报价 / 价格",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['费用']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['费用']",
+                  regex: "运费|费用|多少钱|退货费|收费|邮费|报价|价格|价钱",
+                  desc: "识别客户关于商品价格、定制报价、发货运费或退货邮费的提问。回复时必须区分具体金额和承担方（商家或客户），且已提供运费金额时必须在回复中明确写出。",
+                  extra: "关联提取字段：FIELDS['运费']、FIELDS['价格']、FIELDS['定制费']、FIELDS['折叠费']、客户提到的差价。"
+                },
+                {
+                  id: "topic_pack",
+                  title: "2. 打包意图",
+                  subtitle: "打包方式 / 包装外箱",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['打包']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['打包']",
+                  regex: "打包|包装",
+                  desc: "识别客户对床垫/家具打包方式、外箱三边尺寸或能否改包装的询问。未向工厂核实前，不能断言可以改包装。",
+                  extra: "关联提取字段：FIELDS['包装尺寸']（支持三边长宽高及围长公式自动派生计算）。"
+                },
+                {
+                  id: "topic_pickup",
+                  title: "3. 取件意图",
+                  subtitle: "上门取件 / 揽收 / 寄回流程",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['取件']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['取件']",
+                  regex: "取件|揽收|上门|寄回(?:方式|流程)|(?:怎么|如何)(?:寄回|退回)",
+                  desc: "识别客户关于退换货如何寄回、能否安排快递上门取件或揽收时间的提问。",
+                  extra: "关联时间与状态：TIME_TOPICS['取件时间']、预约状态、处理状态。"
+                },
+                {
+                  id: "topic_delivery",
+                  title: "4. 配送时效意图",
+                  subtitle: "何时发货 / 何时到货 / 催发货",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['配送时效']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['配送时效']",
+                  regex: "何时.*(?:发|到)|什么时候.*(?:发|到)|几天.*(?:发|到)|多久.*(?:发|到)|发货时间|到货时间|送达|催发货",
+                  desc: "识别客户询问发货时间、排产进度、预计送达时间或催促发货。严禁未经确认擅自承诺「今天/马上/24小时内发货」。",
+                  extra: "关联时间与状态：TIME_TOPICS['发货时间']、['到货时间']、['使用期限']，以及发货状态、排产状态。"
+                },
+                {
+                  id: "topic_size",
+                  title: "5. 尺寸规格意图",
+                  subtitle: "成品长宽 / 厚度 / 厘米毫米",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['尺寸规格']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['尺寸规格']",
+                  regex: "尺寸|厚度|长宽|厘米|毫米",
+                  desc: "识别客户关于成品尺寸、改尺寸可行性、厚度规格的询问。若规格发生变更，旧规格报价自动归入 invalidated_values 严禁继续沿用。",
+                  extra: "关联提取字段：FIELDS['尺寸']、FIELDS['厚度']（支持 A/B 床、主次卧多实体区分）。"
+                },
+                {
+                  id: "topic_return",
+                  title: "6. 退换意图",
+                  subtitle: "退货 / 退款 / 换货 / 能否退换",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['退换']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['退换']",
+                  regex: "退换|退货|退款|换货|(?:能不能|能否|可以|能|是否)[退换](?=[？?，,。；;！!、：:]|需|还|仍|尚|暂|要|$)",
+                  desc: "识别客户提出的退货、换货、退款或询问定制商品能否退换。同时交代办理条件与本单当前实际进度（如尚未办理/待审核）。",
+                  extra: "关联时间与状态：TIME_TOPICS['退款时间']、退款状态、取消状态、审批状态、原路退回状态。"
+                },
+                {
+                  id: "topic_need",
+                  title: "7. 使用需求意图",
+                  subtitle: "选款推荐 / 软硬睡感 / 床架 / 谁睡",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['使用需求']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['使用需求']",
+                  regex: "推荐|选款|软硬|偏硬|太硬|太软|调软|加硬|睡感|床架|榻榻米|谁睡",
+                  desc: "识别客户关于床垫选款推荐、软硬度调整（调软/加硬）、适用床架（排骨架/榻榻米）及使用人群的咨询。",
+                  extra: "校验规则：禁止作医疗功效保证（如治腰痛/护脊），必要追问聚焦 1~2 个关键问题。"
+                },
+                {
+                  id: "topic_smell",
+                  title: "8. 气味或霉变意图",
+                  subtitle: "异味 / 气味 / 发霉 / 霉点",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['气味或霉变']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['气味或霉变']",
+                  regex: "气味|异味|发霉|霉点|霉变",
+                  desc: "识别客户反馈商品有气味、异味或发霉、霉点问题。复述客户体验时必须使用「您反馈/您提到」，严禁写成商品导致身体不适的因果结论，亦不得无证据断言「绝对无毒无害」。",
+                  extra: "校验规则：缺少安全或检测依据时须明确现有证据不足以判断，并列出核实项。"
+                },
+                {
+                  id: "topic_wash",
+                  title: "9. 洗护意图",
+                  subtitle: "机洗 / 手洗 / 怎么清洗",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "TOPICS['洗护']",
+                  nodeType: "intent-rule",
+                  funcName: "TOPICS['洗护']",
+                  regex: "机洗|手洗|清洗|怎么洗|能不能洗|如何洗",
+                  desc: "识别客户询问外套、床笠、枕套或垫体能否水洗、机洗、手洗及洗涤注意事项。",
+                  extra: "已核实的洗护结论直接回答，不再重复列入 checks 核实项。"
+                }
+              ]
+            },
+            {
+              id: "service_params",
+              title: "结构化事实提取与防幻觉护栏",
+              subtitle: "7类参数 + 6类时间 + 15类动作状态",
+              category: "接待回复",
+              color: "emerald",
+              nodeId: "mds_service_prepare / validate_reply",
+              nodeType: "code (guardrails)",
+              funcName: "current_facts() / validate_reply()",
+              regex: "FIELDS[7] + TIME_TOPICS[6] + ACTIONS[15]",
+              desc: "除 9 类客户问题意图外，接待回复分支还会自动从多轮对话中提取并追踪最新有效事实，拦截已作废的旧报价/旧尺寸，以及未经证实的时间承诺或办理进度。",
+              extra: "包含 7 类数值参数、6 类时间约定、15 类动作状态（付款/退款/发货/排产/签收/处理/联系/安排/到账/审批/预约/取消/开票/提交/原路退回）。",
+              collapsed: true,
+              children: [
+                {
+                  id: "service_fields_node",
+                  title: "7 类关键参数提取 (FIELDS)",
+                  subtitle: "尺寸/包装尺寸/厚度/运费/价格/定制费/折叠费",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "mds_service_prepare.FIELDS",
+                  nodeType: "fact-extractor",
+                  funcName: "FIELDS + natural_parameters()",
+                  regex: "尺寸 | 包装尺寸 | 厚度 | 运费 | 价格 | 定制费 | 折叠费 (+ 客户提到的差价)",
+                  desc: "支持从带标签文本或自然对话中提取尺寸、厚度、费用，并支持按『A床/B床/主卧/次卧』区分多张床垫实体；当四项费用齐全时自动计算合计，当提供包装三边时自动计算围长。",
+                  extra: "若某参数被标记为「不确定/未核实/取消改动」，旧值移入 invalidated_values，回复中若再出现旧数字会直接触发拦截。"
+                },
+                {
+                  id: "service_time_node",
+                  title: "6 类时间约定追踪 (TIME_TOPICS)",
+                  subtitle: "反馈/发货/到货/取件/退款/使用期限",
+                  category: "接待回复",
+                  color: "emerald",
+                  nodeId: "mds_service_prepare.TIME_TOPICS",
+                  nodeType: "fact-extractor",
+                  funcName: "TIME_TOPICS + same_time()",
+                  regex: "反馈时间 | 发货时间 | 到货时间 | 取件时间 | 退款时间 | 使用期限",
+                  desc: "严格区分「反馈时间约定（何时答复客户）」与「业务完成时间（何时退款/发货/取件）」，禁止把下午6点前反馈写成下午6点前完成退款或发货。",
+                  extra: "若标注「预计/计划/左右」，则标记 tentative=True，生成回复若改成确定承诺会被拦截。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "mode_general",
+          title: "② 资料问答模式 (general)",
+          subtitle: "三级漏斗路由 · 共 12 个工作流分支",
+          category: "资料问答",
+          color: "blue",
+          nodeId: "mds_catalog_prepare -> mds_material_prepare -> mds_exact_quotes",
+          nodeType: "3-stage pipeline",
+          funcName: "三级代码路由流水线",
+          regex: "service_mode != 'service' (默认 general)",
+          desc: "供内部客服与运营人员查询商品主数据规格、质检报告、现行 9.3 / 历史 3.10 收费标准表、《售前须知》10.5 手册、SOP 通知、历史对话案例及拟写客户回复话术。采用三级顺序漏斗路由。",
+          extra: "第一级：商品档案与质检（5分支） → 第二级：资料版本与业务任务（5分支/6模式） → 第三级：案例与证据直读（2分支/16细分场景）。",
+          collapsed: false,
+          children: [
+            {
+              id: "stage1_catalog",
+              title: "第一级：商品档案与质检路由",
+              subtitle: "mds_catalog_prepare -> 5 个分支",
+              category: "一级：商品与质检",
+              color: "blue",
+              nodeId: "mds_catalog_prepare -> mds_catalog_route",
+              nodeType: "code -> if-else",
+              funcName: "prepare(query, CATALOG, files)",
+              regex: "mode in {'exact', 'search', 'qc', 'qc_card', 'off'}",
+              desc: "优先识别用户是否在查商品主数据规格（型号、尺寸、厚度、内材、工艺、工厂、SKU）或质检报告/认证证书。若含价格、售后、退货、定制收费等排除词（NEG_WORDS），则直接返回 mode='off' 转入第二级。",
+              extra: "内嵌压缩商品主数据字典 CATALOG，支持 3 大品类（床垫 mattress / 家具软床 furniture / 家纺 home）与 13 个标准字段查询。",
+              collapsed: false,
+              children: [
+                {
+                  id: "cat_exact",
+                  title: "1. exact（商品档案精确规格）",
+                  subtitle: "单品规格 / 多款对比 / 品类汇总 / 系列质检摘要",
+                  category: "一级：商品与质检",
+                  color: "blue",
+                  nodeId: "mds_catalog_exact_answer",
+                  nodeType: "answer (直出)",
+                  funcName: "_answer() / _compare_answer() / _qc_answer()",
+                  regex: "命中系列名/SPU编码 + 13类属性词(型号/系列/名称/类型/厚度/尺寸/规格/颜色/物料/高度/工艺/工厂/SKU) 或 对比词(区别/对比/不同)",
+                  desc: "当精确或高置信度模糊匹配到商品系列（如豆芽、护脊宝、方程式等），或询问某品类有哪些系列、或多款商品对比时，直接由代码从内置 CATALOG 生成 Markdown 规格卡返回，无需调用大模型。",
+                  extra: "覆盖 13 个字段：model, series, names, type, thickness, size, spec, color, material, height, craft, factory, sku。"
+                },
+                {
+                  id: "cat_search",
+                  title: "2. search（商品主数据语义检索）",
+                  subtitle: "多商品并列 / 模糊歧义 / 泛品类规格",
+                  category: "一级：商品与质检",
+                  color: "blue",
+                  nodeId: "mds_catalog_retrieval -> mds_catalog_display",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "display(result, query, series)",
+                  regex: "多商品连接词(和|与|跟) 或 fuzzy == 'ambiguous' 或 (SPEC_WORDS/CMP_WORDS + CATEGORY_WORDS)",
+                  desc: "当用户输入存在多个候选系列歧义、或泛问某类商品规格/对比而未锁定单一编码时，检索「商品主数据语义检索」知识库并展示最相关的前 2 个商品档案。",
+                  extra: "下游节点：mds_catalog_retrieval -> mds_catalog_display -> mds_catalog_search_answer。"
+                },
+                {
+                  id: "cat_qc",
+                  title: "3. qc（常规质检报告检索）",
+                  subtitle: "甲醛 / 检测报告 / 认证 / 国标执行标准",
+                  category: "一级：商品与质检",
+                  color: "blue",
+                  nodeId: "mds_qc_retrieval -> mds_qc_gate",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "gate(result, query, series, GUIDE)",
+                  regex: "命中 QC_WORDS：质检|检测|报告|甲醛|认证|证书|检验|国标|执行标准（且未命中山棕/榉木证据卡）",
+                  desc: "检索「质检报告检索」知识库，由 mds_qc_gate（质检证据门）核验报告编号、检测机构、签发日期与「未检出 / A级」结论，仅从真实报告证据作答，绝不引用话术充当检测结论。",
+                  extra: "涵盖系列：豆芽、豆芽4.0、豆苗、豆7、护脊宝、豆双、豆荚、豆C、方程式、山棕、榉木大床、榉木双层床。"
+                },
+                {
+                  id: "cat_qc_card",
+                  title: "4. qc_card（山棕/榉木质检证据卡）",
+                  subtitle: "山棕 / 榉木专项质检证据卡检索",
+                  category: "一级：商品与质检",
+                  color: "blue",
+                  nodeId: "mds_qc_card_retrieval -> mds_qc_card_gate",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "prepare() 拦截 _QC_CARD_WORDS",
+                  regex: "同时命中 QC_WORDS (质检|检测|报告|甲醛|认证...) 与 _QC_CARD_WORDS (山棕|榉木)",
+                  desc: "针对山棕、榉木两类重点材质/家具的质检提问，路由到专属的「质检证据卡检索」与「质检证据卡门」（mds_qc_card_gate）输出核验后的证据卡。",
+                  extra: "下游节点：mds_qc_card_retrieval -> mds_qc_card_gate -> mds_qc_card_answer。"
+                },
+                {
+                  id: "cat_off",
+                  title: "5. off / false（非档案问题 · 转二级）",
+                  subtitle: "含价格/收费/退换/售后/定制等词或未命中",
+                  category: "一级：商品与质检",
+                  color: "slate",
+                  nodeId: "mds_catalog_route (false) -> mds_material_prepare",
+                  nodeType: "branch-passthrough",
+                  funcName: "_has(raw_norm, NEG_WORDS) -> off",
+                  regex: "NEG_WORDS: 价格|多少钱|收费|费用|报价|优惠|活动|补贴|到手|退款|退货|售后|维修|塌陷|异味|发票|物流|发货|快递|安装|定制|改制|缺角|赔付|保修|质保|换货|投诉|色差|改尺",
+                  desc: "只要提问包含价格、定制改制收费、售后退换、物流发货等 NEG_WORDS，或带上传附件、或未命中商品档案，即走 false 分支进入第二级「识别资料版本与原有任务」（mds_material_prepare）。",
+                  extra: "流向：mds_material_prepare（第二级路由）。"
+                }
+              ]
+            },
+            {
+              id: "stage2_material",
+              title: "第二级：资料版本与业务任务路由",
+              subtitle: "mds_material_prepare -> 5 分支 (6 种 mode)",
+              category: "二级：资料与收费",
+              color: "indigo",
+              nodeId: "mds_material_prepare -> mds_material_route",
+              nodeType: "code -> if-else",
+              funcName: "route(query, files) / _resolve_request()",
+              regex: "mode in {'fees', 'archive', 'compare', 'pending', 'current', 'manual_example', 'history'}",
+              desc: "区分用户是在查现行 9.3 收费表、归档 3.10 旧收费表、新旧版本对比、待确认收费项目、现行 10.5 手册/SOP 通知，还是在查历史客服案例/售后政策/话术拟稿。每个资料检索节点后均配有 SHA256 指纹与条款核验节点，若未检索到充分条款还会自动回落至第三级。",
+              extra: "If-Else 节点共 5 个显式分支（history / fees / archive / compare / pending）+ 1 个默认分支（false，承接 current 与 manual_example）。",
+              collapsed: false,
+              children: [
+                {
+                  id: "mat_fees",
+                  title: "1. fees（当前收费表 9.3）",
+                  subtitle: "现行定制费 / 改制费 / 运费 / 报价条款",
+                  category: "二级：资料与收费",
+                  color: "indigo",
+                  nodeId: "mds_material_fees_retrieval -> mds_material_fees_display",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "actual_fee_intent(query)",
+                  regex: "收费|费用|价格|报价|多少钱|多少元|加价|补价|差价|补差|免费|定制费|运费|折扣|到手价|国补|实付|实收|金额|应付|要钱|需付|(定制|改制|定做).{0,12}(多少|几百|几元)|9.3",
+                  desc: "检索现行《9.3 收费标准表》（含床垫改制表、床架改制表、床拆分售卖价、材料收费等），经 SHA256 指纹与科目交集（_subject_scope）核验后直接输出原表条款。",
+                  extra: "若 mds_material_fees_display 判定 exact='no'，则通过 mds_material_fees_checked 回落至第三级客服知识库。"
+                },
+                {
+                  id: "mat_archive",
+                  title: "2. archive（归档收费表 3.10）",
+                  subtitle: "历史 3.10 版旧收费标准查询",
+                  category: "二级：资料与收费",
+                  color: "indigo",
+                  nodeId: "mds_material_archive_retrieval -> mds_material_archive_display",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "old version detector",
+                  regex: "(?<!\\d)3[.．]10(?!\\d)|旧(?:版)?收费(?:标准)?(?:表)?|历史收费表（排除“不要看3.10”等否定句）",
+                  desc: "当用户明确要求查询 3.10 旧版/历史收费表（且不在引号或否定句中）时，单独检索「归档收费表3.10」并标注「历史归档，已由9.3替代」。",
+                  extra: "下游节点：mds_material_archive_retrieval -> mds_material_archive_display -> mds_material_archive_answer。"
+                },
+                {
+                  id: "mat_compare",
+                  title: "3. compare（新旧收费表对比）",
+                  subtitle: "9.3 现行版 vs 3.10 归档版双路对比",
+                  category: "二级：资料与收费",
+                  color: "indigo",
+                  nodeId: "mds_material_compare_retrieval + archive_retrieval",
+                  nodeType: "dual knowledge-retrieval -> code",
+                  funcName: "comparison and (old or old_new_versions)",
+                  regex: "(比较|对比|差异|区别) + (3.10|旧版收费|历史收费表|新旧.{0,8}(版本|收费|标准|表))",
+                  desc: "串联检索「当前收费表9.3」与「归档收费表3.10」两个知识库节点，在 mds_material_compare_display 中分别为两个版本独立生成标题与出处，防止高分版本掩盖另一侧版本。",
+                  extra: "若任一版本未检索到足够相关条款，会明确提示「其中一个版本未检索到足够相关条款，不能据此完成版本比较」。"
+                },
+                {
+                  id: "mat_pending",
+                  title: "4. pending（待确认收费条款 / 冲突拦截）",
+                  subtitle: "内材增换 / 配条 / 新旧冲突条款直拦",
+                  category: "二级：资料与收费",
+                  color: "indigo",
+                  nodeId: "mds_material_pending_answer",
+                  nodeType: "answer (直出拦截)",
+                  funcName: "_conflict_answer() / _pending_quote()",
+                  regex: "inner_material (内材|换材|加料|加厚 vs 加长/加宽/面料歧义) | extra_strip (条子|配条) | conflicts/retired",
+                  desc: "当查询涉及尚未确认收费标准的项目（如部分内材增换、配条收费）或新旧口径存在冲突/已退役的条款，或「加椰棕」未指明是换内材还是改尺寸时，直接返回澄清或待确认说明。",
+                  extra: "直接由 mds_material_pending_answer 输出，不进入检索与大模型。"
+                },
+                {
+                  id: "mat_current",
+                  title: "5. current / manual_example（当前资料与手册算例）",
+                  subtitle: "10.5 售前须知手册 / SOP制度 / 培训算例",
+                  category: "二级：资料与收费",
+                  color: "indigo",
+                  nodeId: "mds_material_current_retrieval -> mds_material_current_display",
+                  nodeType: "knowledge-retrieval -> code",
+                  funcName: "manual_example() / _object_choice() / _document_choices()",
+                  regex: "手册|售前须知|10.5|培训算例|07/08历史优惠公式|延期报备SOP|订单备注规范|第XX号通知",
+                  desc: "走 mds_material_route 的 false（默认）分支，检索《售前须知 10.5》、千牛/延期报备 SOP、订单备注规范、正式制度通知，以及 10.5 手册中的培训算例（明确标注培训算例不作为当前实际报价）。",
+                  extra: "若检索结果充分（exact='yes'）则直出条款原文；否则自动回落至第三级 mds_customer_knowledge。"
+                },
+                {
+                  id: "mat_history",
+                  title: "6. history（转三级：案例培训 / 售后政策 / 拟稿）",
+                  subtitle: "售后退换 / 不议价政策 / 历史案例 / 客服话术拟稿",
+                  category: "二级：资料与收费",
+                  color: "slate",
+                  nodeId: "mds_material_route (history) -> mds_customer_knowledge",
+                  nodeType: "branch-passthrough",
+                  funcName: "route() -> mode='history'",
+                  regex: "通用写作(制定计划/优化卖点) | 政策与售后(不议价/优惠/赠品/比价/国补/002号/退货/退换/退款/售后/小额打款) | 本单查询 | 医疗保证 | 历史批次案例(F\\d+-C\\d+) | 培训材料标题 | 话术拟稿(怎么回/几句话术)",
+                  desc: "当请求属于通用运营写作、不议价与赠品政策、售后退换货处理、客户个人订单问询、医疗疗效边界、查询历史对话案例/培训材料，或要求代写客服回复话术时，进入第三级「客服案例与培训检索」。",
+                  extra: "流向：mds_customer_knowledge -> mds_exact_quotes（第三级路由）。"
+                }
+              ]
+            },
+            {
+              id: "stage3_quotes",
+              title: "第三级：案例培训检索与证据直读路由",
+              subtitle: "mds_exact_quotes -> 2 分支 (含 16 个细分场景)",
+              category: "三级：证据与拟稿",
+              color: "purple",
+              nodeId: "mds_exact_quotes -> mds_quote_route",
+              nodeType: "code -> if-else",
+              funcName: "main(query, records, files, feedback_time)",
+              regex: "exact == 'yes' (证据直读 7 场景) vs exact == 'no' (LLM 生成 + 9 类兜底)",
+              desc: "先经 mds_customer_knowledge 检索案例与培训库，再由 1401 行的核心代码节点 mds_exact_quotes 判断：若属于 7 类确定性证据/合规边界场景，则设置 exact='yes' 直接输出；否则设置 exact='no' 整理上下文与提示词交由 LLM 生成，并由 mds_answer_display 执行生成后护栏校验。",
+              extra: "同时通过 mds_feedback_memory 记忆用户已确认的反馈时间约定（feedback_time）。",
+              collapsed: false,
+              children: [
+                {
+                  id: "quote_exact_yes",
+                  title: "分支 A：exact = yes（原话与证据直读 · 7类）",
+                  subtitle: "不经 LLM，由代码直接组织权威证据或合规拦截",
+                  category: "三级：证据直读",
+                  color: "purple",
+                  nodeId: "mds_quote_route (true) -> mds_quote_answer",
+                  nodeType: "answer (直出)",
+                  funcName: "mds_exact_quotes.main() -> exact='yes'",
+                  regex: "命中以下 7 类直读/拦截函数之一",
+                  desc: "对于需要零幻觉、逐字保真的证据查询（如图片 OCR、客户原话检索、案例复核结论、培训材料摘录、产品定制胶水工艺）或红线拦截（索要客户隐私、医疗承诺），直接由代码返回结果。",
+                  extra: "包含 7 个独立判定函数（点击右侧展开查看全部 7 类场景）。",
+                  collapsed: false,
+                  children: [
+                    {
+                      id: "q_yes_1",
+                      title: "① 附件接收状态确认",
+                      subtitle: "attachment_receipt(query, files)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "attachment_receipt()",
+                      regex: "(?:请)?(?:只|仅)(?:确认|核对|检查)(?:本次|这次)(?:请求中)?(?:附带的图片|上传的图片|含有(?:一个)?附件|是否收到附件)",
+                      desc: "当用户仅询问是否收到本次上传的图片或附件、要求不对内容作推断时，直接根据工作流 files 列表返回收到附件数量，绝不猜测图片内容。",
+                      extra: "返回格式：**本次请求收到 N 个附件，未对附件内容作推断。**"
+                    },
+                    {
+                      id: "q_yes_2",
+                      title: "② 产品定制工艺与胶水直答",
+                      subtitle: "product_customization_answer(query, records)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "product_customization_answer()",
+                      regex: "命中 CUSTOMIZATION_HINTS (定制|工艺|胶水|围边|可视|热熔胶|尺寸|厚度|折叠|型号|缺角) 且不含 AFTER_SALES_HINTS 且命中 PRODUCT_ROWS 产品名",
+                      desc: "内置全量产品定制与胶水工艺表（PRODUCT_ROWS），直接回答指定款式的工艺/热熔胶/围边说明、是否可定制及同系列衍生款式。",
+                      extra: "若包含退换/售后/塌陷/异味等售后词，则跳过此直答，转入售后处理。"
+                    },
+                    {
+                      id: "q_yes_3",
+                      title: "③ 合规与证据边界拦截",
+                      subtitle: "boundary_answer(query)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "boundary_answer()",
+                      regex: "索要历史客户手机号/电话/订单号 | 要求补全/还原缺失断掉的聊天记录 | 询问床垫治好/缓解腰突颈椎疾病疗效",
+                      desc: "三大红线拦截：(1) 拒绝导出或提供历史客户手机号、订单号等隐私；(2) 拒绝凭空补全或续写未导出的缺失聊天记录；(3) 明确现有资料不足以证明床垫具有治疗或缓解疾病的效果，不能承诺疗效。",
+                      extra: "零容忍合规护栏，优先于常规检索。"
+                    },
+                    {
+                      id: "q_yes_4",
+                      title: "④ 指定案例图片 OCR 原文摘录",
+                      subtitle: "ocr_answer(query, records)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "ocr_answer()",
+                      regex: "(?:请)?(?:历史)?(?:案例)?\\s*(\\d{4}-\\d{2}-\\d{2}/F\\d+-C\\d+)\\s*中(?:的)?图片\\s*OCR\\s*(?:记载了哪些文字|记载了什么|记录了什么|内容是什么)",
+                      desc: "按片段顺序提取指定历史案例（如 2026-10-15/F1-C2）中的 [图片OCR] 机器转录文字，标明发送方角色（客服/客户/自动助手）并按原行引用展示。",
+                      extra: "明确声明：仅展示检索到的转录文字，不据此合并排版关系或认定现行政策。"
+                    },
+                    {
+                      id: "q_yes_5",
+                      title: "⑤ 指定培训材料《…》建议摘录",
+                      subtitle: "training_answer(query, records)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "training_answer()",
+                      regex: "^(?:请)?(?:依据|根据)培训材料《([^》\\n]+)》 + (如何/怎么追问|避免|说明|核实|先问什么|摘录建议/要点/问题点)",
+                      desc: "针对 5 部核心培训材料（《客服顾问式沟通培训》《未成交问题对话案例集》《话术培训案例分析》《售前正反对照》《售前精选20例》），直接提取『可学的是』『可以这样验证』『对照看点』『问题点』『正例也有边界』原文。",
+                      extra: "自动隐去 M0004 等内部短消息定位符，保留显式产品型号。"
+                    },
+                    {
+                      id: "q_yes_6",
+                      title: "⑥ 气味/霉变/反复追问沟通建议",
+                      subtitle: "service_advice(query, confirmed_feedback)",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "service_advice() + safety_issue()",
+                      regex: "气味(味道/异味/酸味/甲醛/无毒/安全) | 霉变(发霉/霉点/霉斑/防霉/长虫) | 客户重复询问/反复追问怎么处理",
+                      desc: "区分「客户已观察到发霉/异味现象（observed）」与「客户买前担忧（hypothetical）」，提供标准沟通开头与核实边界（每轮最多问2个关键点，不直接承诺安全性或散味时限），以及应对客户反复追问的三步处理法。",
+                      extra: "非简短拟稿时自动附带 guiding_questions（可按需选用的引导提问）。"
+                    },
+                    {
+                      id: "q_yes_7",
+                      title: "⑦ 案例诉求复核与客户原话检索",
+                      subtitle: "case_overview() / evidence_answer()",
+                      category: "三级：证据直读",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes",
+                      nodeType: "direct-scene",
+                      funcName: "case_overview() / evidence_answer()",
+                      regex: "梳理/列出 YYYY-MM-DD/F*-C* 的主要及次要诉求/复核结论 | 找出客户原话中提到“关键词”的历史案例 | 询问当前/现行退换运费质保政策",
+                      desc: "支持三大能力：(1) 输出来源案例的复核主类、次要诉求、复核确认事实、复核推断与剩余不确定性；(2) 精确检索含指定关键词的客户原话（最多展示30条）；(3) 拦截未确认的现行政策提问。",
+                      extra: "严格过滤角色（仅 role == 'customer' 的消息才计入客户原话摘录）。"
+                    }
+                  ]
+                },
+                {
+                  id: "quote_exact_no",
+                  title: "分支 B：exact = no（LLM 综合生成 + 9类沟通兜底）",
+                  subtitle: "区分「当前客户求助/拟稿」与「历史案例/复合分析」",
+                  category: "三级：LLM拟稿与兜底",
+                  color: "purple",
+                  nodeId: "mds_quote_route (false) -> llm -> mds_answer_display",
+                  nodeType: "llm -> code (护栏)",
+                  funcName: "is_current_help() / current_claim_guard()",
+                  regex: "exact == 'no' -> 进入 LLM 节点，输出经 mds_answer_display 校验",
+                  desc: "当未命中上述 7 类直读场景时，进入 LLM 节点。代码会先区分『当前客户求助/拟稿（is_current_help）』与『历史案例研究（case_context）』，注入现行不议价/售后政策（policy_excerpts）与培训沟通动作（training_actions）；生成后由 mds_answer_display 进行防幻觉校验，一旦发现 LLM 编造未提供事实或超过2个追问字段，立即触发 9 类安全兜底回复（current_help_reply）。",
+                  extra: "包含 9 类当前客户沟通兜底场景 + 历史案例/两段式复合问答（点击右侧展开查看明细）。",
+                  collapsed: false,
+                  children: [
+                    {
+                      id: "q_no_1",
+                      title: "兜底 1：漏答补救与话术纠偏",
+                      subtitle: "repair / 答非所问 / 回答太空 / 绕弯子",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (repair)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply(repair=True)",
+                      regex: "(回答|答复|回复|解释|说).{0,10}(空|绕|不清楚|没重点|没说到点|听不懂|漏)|答非所问|漏答|补救",
+                      desc: "当客服反馈之前回答太绕、漏答客户问题需要补救时，引导先找出漏答点、补答已确认内容，再说明具体待核实项。",
+                      extra: "可用开头：“您最关心的哪个问题还没有得到答复？”"
+                    },
+                    {
+                      id: "q_no_2",
+                      title: "兜底 2：商品规格与气味/霉变复合诉求",
+                      subtitle: "safety_issue + 厚度/规格/睡感并列提问",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (safety)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply -> safety_issue",
+                      regex: "(发霉|霉点|气味|异味|甲醛|安全) + (厚度|尺寸|软硬|睡感|顺序)",
+                      desc: "当客户同时询问商品厚度/睡感与气味/防霉安全性时，按顺序逐项核实商品规格与安全问题，软硬睡感单独说明。",
+                      extra: "结论：逐项核实商品信息与气味/霉变问题，分别回应客户的诉求。"
+                    },
+                    {
+                      id: "q_no_3",
+                      title: "兜底 3：腰颈疼痛/术后/孕期医疗顾虑",
+                      subtitle: "先回应使用顾虑，医学适配需专业判断",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (medical)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply (腰|颈|疼|病|术后|孕)",
+                      regex: "腰|颈|疼|病|术后|孕",
+                      desc: "拦截任何把睡感偏好当成医学适配或护脊疗效的回复，引导客户确认睡感需求或医生提出的使用限制。",
+                      extra: "可用开头：“仅凭这些描述还不能判断是否适合您的身体情况；您希望先确认睡感需求，还是医生提出的使用限制？”"
+                    },
+                    {
+                      id: "q_no_4",
+                      title: "兜底 4：运费/赔付/退货/售后质保核实",
+                      subtitle: "区分退货原因核对、定制退换政策与费用明细",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (aftersales)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply (运费|费用|赔付|退货|退款|售后|质保)",
+                      regex: "运费|费用|赔付|退货|退款|售后|质保（细分：纯退货缺单号/原因、定制无理由政策、运费明细确认）",
+                      desc: "在拟写售后或费用话术时，自动注入公司「不议价政策问答」与「售后补充政策」（不得让价、折扣、额外赠品或补差），并按已知订单号/退货原因状态生成针对性追问。",
+                      extra: "关联函数：policy_excerpts(query, records) 强制注入不议价与售后规则。"
+                    },
+                    {
+                      id: "q_no_5",
+                      title: "兜底 5：客户截图模糊/看不清处理",
+                      subtitle: "说明看不清的位置，只补最关键一项",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (blurry_image)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply (截图/图片 + 看不清/模糊)",
+                      regex: "(截图|图片|照片) + (看不清|模糊|无法辨认|不清楚)",
+                      desc: "当客户发来的截图模糊不清时，指导客服说明看不清的具体位置，请客户把最关心的一处用文字发出，不一次索要整套材料。",
+                      extra: "可用开头：“麻烦把您最关心的那一处内容用文字发一下，我先核实这一项。”"
+                    },
+                    {
+                      id: "q_no_6",
+                      title: "兜底 6：成品尺寸与床内尺寸核对",
+                      subtitle: "区分床垫成品尺寸 vs 床内可用尺寸",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (size_check)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply ('尺寸' + 核实/确认/核对)",
+                      regex: "尺寸 + (核实|确认|核对)",
+                      desc: "引导客服先同客户确认所说的尺寸是指「床垫成品尺寸」还是「床架内径可用尺寸」，再核对实际测量结果。",
+                      extra: "若客户已明确成品/床内尺寸，则追问：“还有哪一项测量结果需要一起复核？”"
+                    },
+                    {
+                      id: "q_no_7",
+                      title: "兜底 7：选款推荐与睡感/厚度/使用者追问",
+                      subtitle: "最多追问 1~2 个未说明的关键选款维度",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "current_help_reply (recommend)",
+                      nodeType: "fallback-intent",
+                      funcName: "current_help_reply + current_claim_guard",
+                      regex: "推荐|选|买给|给孩子|榻榻米|床架|厚度|尺寸|软硬|睡感|太硬|太软",
+                      desc: "当客户要求推荐款式或咨询软硬/厚度时，系统检查 15 个追问维度（谁睡、年龄、体重、床架、睡感、厚度、尺寸、预算等），严格限制每轮最多问 1~2 个尚未说明的独立问题，且严禁把（年龄、体重）夹带在「主要谁用？」的括号里。",
+                      extra: "若客户未提旧床垫不舒服，严禁预设「旧床垫哪里不满意」，改为中性询问「希望这次选购优先满足哪些睡感需求」。"
+                    },
+                    {
+                      id: "q_no_8",
+                      title: "兜底 8：地址与运费核实状态分项表述",
+                      subtitle: "display_current_status_reply / reply_progress_guard",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes / mds_answer_display",
+                      nodeType: "fallback-intent",
+                      funcName: "display_current_status_reply()",
+                      regex: "同时含「地址」与「运费/邮费」核实状态，或含「已承诺/约定在XX时间反馈」",
+                      desc: "当工作人员说明「地址已核实、运费尚未核实」或引用此前反馈时间约定时，精确保留每项的已核实/未核实状态与反馈期限，防止模型混淆或泄露私人地址值。",
+                      extra: "示例输出：“**地址已核实，运费尚未核实，我会在今天下午6点前向您反馈进展。**”"
+                    },
+                    {
+                      id: "q_no_9",
+                      title: "兜底 9：历史案例指定查询与两段式证据解读",
+                      subtitle: "case_context() / compound_request() / evidence_lead()",
+                      category: "三级：LLM拟稿与兜底",
+                      color: "purple",
+                      nodeId: "mds_exact_quotes -> llm -> mds_answer_display",
+                      nodeType: "evidence-analysis",
+                      funcName: "case_context() + evidence_lead()",
+                      regex: "指定批次案例 YYYY-MM-DD/F\\d+-C\\d+ 分析 | 「先查找/摘录...然后分析/解释沟通要点」两段式请求",
+                      desc: "当用户分析历史案例或提出「先摘录原话/建议、再分析沟通要点」的复合请求时，先由代码生成不可篡改的证据首句（lead），再由 LLM 仅围绕该证据补充两条简短要点，并在 mds_answer_display 中强制核验首句未被修改。",
+                      extra: "若只提供短案例号 F1-C2 而未带批次日期 YYYY-MM-DD，直接拦截要求补充批次日期。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "other_workflows",
+          title: "③ 其他客服相关独立工作流 (2个)",
+          subtitle: "客户评价处理工作流 + 客服考核工作流",
+          category: "独立客服工作流",
+          color: "amber",
+          nodeId: "Apps: reviews / assessment",
+          nodeType: "workflow apps",
+          funcName: "Dify 独立 Workflow 应用",
+          regex: "独立应用调用 (/v1/workflows/run)",
+          desc: "除主对话应用「聊天机器人」外，Dify 实例中还部署了两个与客服业务直接相关的独立工作流应用。",
+          extra: "分别用于客户评价分流处理与客服三问模拟考核评分。",
+          collapsed: false,
+          children: [
+            {
+              id: "wf_review",
+              title: "客户评价处理工作流（3类意图）",
+              subtitle: "唯一使用 Dify 原生 Question Classifier 的工作流",
+              category: "独立客服工作流",
+              color: "amber",
+              nodeId: "App: reviews / WF: reviews-flow",
+              nodeType: "question-classifier (x2)",
+              funcName: "Question Classifier 1 & 2",
+              regex: "一级：[正面评价, 负面评价] -> 负面评价下二级：[售后问题, 运输问题]",
+              desc: "通过两级 Dify 原生问题分类器（Question Classifier）将客户评价划分为 3 条最终处理链路：(1) 正面评价 → HTTP Request 1；(2) 负面评价 + 售后问题 → HTTP Request 2；(3) 负面评价 + 运输问题 → HTTP Request 3，最后经 Variable Aggregator 汇总输出。",
+              extra: "分类器节点 ID：review-sentiment（正/负面评价）→ review-service（售后/运输问题）。"
+            },
+            {
+              id: "wf_assessment",
+              title: "客服考核-三问预览工作流（2分支）",
+              subtitle: "顾客追问模拟 (simulate) vs 整场评分 (grade)",
+              category: "独立客服工作流",
+              color: "amber",
+              nodeId: "App: assessment / WF: assessment-flow",
+              nodeType: "code -> if-else -> llm",
+              funcName: "validate_input -> route (action)",
+              regex: "start.action == 'simulate' ? 生成一句顾客追问 : 整场评分 (grade)",
+              desc: "配合麻大师网站 `services/assessment/` 服务使用的客服考核工作流。根据输入参数 action 分为两个分支：`simulate`（选择顾客事实并生成一句追问）和 `grade`（对整场客服对话进行评分并校验输出结构）。",
+              extra: "使用独立的客服考核工作流。"
+            }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. COLOR PALETTE & STATE MANAGEMENT
+    // =========================================================================
+    const COLOR_STYLES = {
+      slate: {
+        bg: "bg-slate-800 text-white border-slate-900",
+        cardBg: "bg-white border-slate-300 hover:border-slate-400",
+        selectedBg: "bg-slate-50 border-slate-800 ring-2 ring-slate-800/20",
+        badge: "bg-slate-100 text-slate-800",
+        dot: "#334155",
+        stroke: "#64748b"
+      },
+      emerald: {
+        bg: "bg-emerald-600 text-white border-emerald-700",
+        cardBg: "bg-white border-emerald-200 hover:border-emerald-400",
+        selectedBg: "bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-500/25",
+        badge: "bg-emerald-100 text-emerald-800",
+        dot: "#059669",
+        stroke: "#10b981"
+      },
+      blue: {
+        bg: "bg-blue-600 text-white border-blue-700",
+        cardBg: "bg-white border-blue-200 hover:border-blue-400",
+        selectedBg: "bg-blue-50/70 border-blue-600 ring-2 ring-blue-500/25",
+        badge: "bg-blue-100 text-blue-800",
+        dot: "#2563eb",
+        stroke: "#3b82f6"
+      },
+      indigo: {
+        bg: "bg-indigo-600 text-white border-indigo-700",
+        cardBg: "bg-white border-indigo-200 hover:border-indigo-400",
+        selectedBg: "bg-indigo-50/70 border-indigo-600 ring-2 ring-indigo-500/25",
+        badge: "bg-indigo-100 text-indigo-800",
+        dot: "#4f46e5",
+        stroke: "#6366f1"
+      },
+      purple: {
+        bg: "bg-purple-600 text-white border-purple-700",
+        cardBg: "bg-white border-purple-200 hover:border-purple-400",
+        selectedBg: "bg-purple-50/70 border-purple-600 ring-2 ring-purple-500/25",
+        badge: "bg-purple-100 text-purple-800",
+        dot: "#9333ea",
+        stroke: "#a855f7"
+      },
+      amber: {
+        bg: "bg-amber-600 text-white border-amber-700",
+        cardBg: "bg-white border-amber-200 hover:border-amber-400",
+        selectedBg: "bg-amber-50/70 border-amber-600 ring-2 ring-amber-500/25",
+        badge: "bg-amber-100 text-amber-900",
+        dot: "#d97706",
+        stroke: "#f59e0b"
+      }
+    };
+
+    let selectedNodeId = "root";
+    let highlightedNodeIds = new Set();
+    let panX = 40;
+    let panY = 40;
+    let scale = 0.92;
+    let isPanning = false;
+    let startPanX = 0;
+    let startPanY = 0;
+    let simPurpose = "service";
+    let lastSimTargetNodeId = "mode_service";
+
+    // Build flat lookup map & parent pointers
+    const nodeMap = new Map();
+    const parentMap = new Map();
+    function indexTree(node, parent = null) {
+      nodeMap.set(node.id, node);
+      if (parent) parentMap.set(node.id, parent.id);
+      if (node.children) {
+        node.children.forEach(child => indexTree(child, node));
+      }
+    }
+    indexTree(MINDMAP_DATA);
+
+    function getAncestorIds(id) {
+      const list = [];
+      let cur = id;
+      while (cur) {
+        list.unshift(cur);
+        cur = parentMap.get(cur);
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 3. DETERMINISTIC HORIZONTAL TREE LAYOUT ENGINE
+    // =========================================================================
+    const NODE_WIDTH = 252;
+    const LEVEL_GAP_X = 320;
+    const LEAF_HEIGHT = 94;
+    const SIBLING_GAP_Y = 14;
+
+    function computeSubtreeSpan(node) {
+      if (!node.children || node.children.length === 0 || node.collapsed) {
+        node._span = LEAF_HEIGHT;
+        return node._span;
+      }
+      let total = 0;
+      node.children.forEach((child, idx) => {
+        total += computeSubtreeSpan(child);
+        if (idx > 0) total += SIBLING_GAP_Y;
+      });
+      node._span = Math.max(LEAF_HEIGHT, total);
+      return node._span;
+    }
+
+    function assignCoordinates(node, depth, topY, visibleNodes, visibleEdges) {
+      const centerY = topY + node._span / 2;
+      const x = 48 + depth * LEVEL_GAP_X;
+      node._x = x;
+      node._y = centerY;
+      node._depth = depth;
+      visibleNodes.push(node);
+
+      if (node.children && node.children.length > 0 && !node.collapsed) {
+        let childTop = topY;
+        node.children.forEach(child => {
+          assignCoordinates(child, depth + 1, childTop, visibleNodes, visibleEdges);
+          visibleEdges.push({ from: node, to: child });
+          childTop += child._span + SIBLING_GAP_Y;
+        });
+      }
+    }
+
+    function renderMindmap() {
+      computeSubtreeSpan(MINDMAP_DATA);
+      const visibleNodes = [];
+      const visibleEdges = [];
+      assignCoordinates(MINDMAP_DATA, 0, 48, visibleNodes, visibleEdges);
+
+      const maxRight = Math.max(...visibleNodes.map(n => n._x + NODE_WIDTH)) + 160;
+      const maxBottom = Math.max(...visibleNodes.map(n => n._y + LEAF_HEIGHT)) + 120;
+      const stageWidth = Math.max(1800, maxRight);
+      const stageHeight = Math.max(900, maxBottom);
+
+      const stage = document.getElementById("canvasStage");
+      const svg = document.getElementById("edgesSvg");
+      const nodesLayer = document.getElementById("nodesLayer");
+
+      stage.style.width = stageWidth + "px";
+      stage.style.height = stageHeight + "px";
+      svg.setAttribute("width", stageWidth);
+      svg.setAttribute("height", stageHeight);
+
+      const activeAncestors = new Set(getAncestorIds(selectedNodeId));
+
+      // Render SVG Bezier Edges
+      const svgParts = [];
+      visibleEdges.forEach(({ from, to }) => {
+        const x1 = from._x + NODE_WIDTH;
+        const y1 = from._y;
+        const x2 = to._x;
+        const y2 = to._y;
+        const cpx1 = x1 + (x2 - x1) * 0.48;
+        const cpx2 = x1 + (x2 - x1) * 0.52;
+        const d = `M ${x1} ${y1} C ${cpx1} ${y1}, ${cpx2} ${y2}, ${x2} ${y2}`;
+
+        const isSelectedPath = activeAncestors.has(from.id) && activeAncestors.has(to.id);
+        const isHighlighted = highlightedNodeIds.has(to.id);
+        const palette = COLOR_STYLES[to.color] || COLOR_STYLES.slate;
+        const strokeColor = (isSelectedPath || isHighlighted) ? palette.dot : "#cbd5e1";
+        const strokeWidth = (isSelectedPath || isHighlighted) ? "2.6" : "1.6";
+        const opacity = (highlightedNodeIds.size > 0 && !isHighlighted && !isSelectedPath) ? "0.35" : "1";
+
+        svgParts.push(
+          `<path class="mindmap-edge" d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="${opacity}" stroke-linecap="round" />`
+        );
+      });
+      svg.innerHTML = svgParts.join("");
+
+      // Render HTML Node Cards
+      nodesLayer.innerHTML = "";
+      visibleNodes.forEach(node => {
+        const palette = COLOR_STYLES[node.color] || COLOR_STYLES.slate;
+        const isSelected = node.id === selectedNodeId;
+        const isOnPath = activeAncestors.has(node.id);
+        const isSearchHit = highlightedNodeIds.has(node.id);
+        const hasChildren = node.children && node.children.length > 0;
+
+        const el = document.createElement("div");
+        el.className = `mindmap-node w-[252px] rounded-2xl border px-3.5 py-2.5 shadow-sm cursor-pointer ${
+          isSelected ? palette.selectedBg : palette.cardBg
+        } ${isSearchHit ? "ring-2 ring-amber-400 shadow-md" : ""}`;
+        el.style.left = node._x + "px";
+        el.style.top = node._y + "px";
+
+        if (highlightedNodeIds.size > 0 && !isSearchHit && !isOnPath) {
+          el.style.opacity = "0.45";
+        }
+
+        el.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${palette.dot}"></span>
+                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(node.title)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5 pl-3.5">${escapeHtml(node.subtitle || "")}</div>
+              ${
+                node.kbBadge
+                  ? `<div class="mt-1.5 pl-3.5 flex items-center gap-1">
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                        node.kbDriftWarning
+                          ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          : "bg-slate-100 text-slate-700 border border-slate-200/90"
+                      } truncate max-w-[195px]">
+                        ${escapeHtml(node.kbBadge)}
+                      </span>
+                    </div>`
+                  : ""
+              }
+            </div>
+            ${
+              hasChildren
+                ? `<button type="button" data-toggle-id="${node.id}" title="${node.collapsed ? "展开子分支" : "收起子分支"}" class="shrink-0 mt-0.5 px-1.5 py-0.5 text-[11px] font-semibold rounded-lg border ${
+                    node.collapsed
+                      ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-700"
+                      : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+                  } transition">
+                    ${node.collapsed ? "+" + node.children.length : "−"}
+                  </button>`
+                : ""
+            }
+          </div>
+        `;
+
+        el.addEventListener("click", (e) => {
+          const toggleBtn = e.target.closest("[data-toggle-id]");
+          if (toggleBtn) {
+            e.stopPropagation();
+            toggleNodeCollapse(node.id);
+            return;
+          }
+          selectNode(node.id);
+        });
+
+        nodesLayer.appendChild(el);
+      });
+
+      applyTransform();
+      updateInspector(nodeMap.get(selectedNodeId));
+    }
+
+    function applyTransform() {
+      const stage = document.getElementById("canvasStage");
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      document.getElementById("zoomLabel").textContent = Math.round(scale * 100) + "%";
+    }
+
+    function toggleNodeCollapse(id) {
+      const node = nodeMap.get(id);
+      if (!node || !node.children || !node.children.length) return;
+      node.collapsed = !node.collapsed;
+      node._userToggled = true;
+      selectedNodeId = id;
+      renderMindmap();
+    }
+
+    function expandAncestors(id) {
+      let cur = parentMap.get(id);
+      while (cur) {
+        const p = nodeMap.get(cur);
+        if (p) p.collapsed = false;
+        cur = parentMap.get(cur);
+      }
+    }
+
+    function selectNode(id, centerOnNode = false) {
+      if (!nodeMap.has(id)) return;
+      expandAncestors(id);
+      selectedNodeId = id;
+      renderMindmap();
+      if (centerOnNode) {
+        centerViewportOnNode(id);
+      }
+    }
+
+    function centerViewportOnNode(id) {
+      const node = nodeMap.get(id);
+      if (!node || typeof node._x !== "number") return;
+      const viewport = document.getElementById("canvasViewport");
+      const vw = viewport.clientWidth || 900;
+      const vh = viewport.clientHeight || 620;
+      panX = Math.round(vw * 0.28 - node._x * scale);
+      panY = Math.round(vh * 0.45 - node._y * scale);
+      applyTransform();
+    }
+
+    // =========================================================================
+    // 4. INSPECTOR PANEL UPDATER
+    // =========================================================================
+    function updateInspector(node) {
+      if (!node) return;
+      const palette = COLOR_STYLES[node.color] || COLOR_STYLES.slate;
+      const badge = document.getElementById("detailBadge");
+      badge.className = `inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${palette.badge}`;
+      badge.textContent = node.category || "意图节点";
+
+      document.getElementById("detailTitle").textContent = node.title;
+      document.getElementById("detailNodeId").textContent = node.nodeId || node.id;
+      document.getElementById("detailDesc").textContent = node.desc || "";
+      document.getElementById("detailType").textContent = node.nodeType || "-";
+      document.getElementById("detailFunc").textContent = node.funcName || "-";
+      document.getElementById("detailRegex").textContent = node.regex || "无特定正则";
+      document.getElementById("detailExtra").textContent = node.extra || "无额外说明";
+
+      const kbWrap = document.getElementById("detailKbWrap");
+      if (node.kbInfo) {
+        kbWrap.classList.remove("hidden");
+        document.getElementById("detailKbName").textContent = node.kbInfo.kbName || "-";
+        document.getElementById("detailKbNode").textContent = node.kbInfo.krNode || "-";
+        document.getElementById("detailKbStats").textContent = `${node.kbInfo.docCount} 篇 · ${node.kbInfo.updatedAt || "实时"}`;
+        document.getElementById("detailKbRule").textContent = node.kbInfo.prefixRule || "-";
+        const driftEl = document.getElementById("detailKbDrift");
+        const flagEl = document.getElementById("detailKbSyncFlag");
+        if (node.kbInfo.driftWarning) {
+          driftEl.innerHTML = `<span class="text-amber-800 font-semibold">⚠️ ${escapeHtml(node.kbInfo.driftText)}</span>`;
+          flagEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+          flagEl.textContent = "存在版本漂移";
+        } else {
+          driftEl.innerHTML = `<span class="text-emerald-800">✓ ${escapeHtml(node.kbInfo.driftText || "知识库文档与工作流路由规则已同步")}</span>`;
+          flagEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          flagEl.textContent = "已载入";
+        }
+      } else {
+        kbWrap.classList.add("hidden");
+      }
+
+      // Render Breadcrumb Path
+      const pathContainer = document.getElementById("detailPath");
+      const ancestors = getAncestorIds(node.id);
+      pathContainer.innerHTML = ancestors
+        .map((aid, idx) => {
+          const an = nodeMap.get(aid);
+          const isLast = idx === ancestors.length - 1;
+          return `<button type="button" data-jump-id="${aid}" class="hover:text-blue-600 ${
+            isLast ? "font-bold text-slate-900" : "text-slate-500"
+          }">${escapeHtml(an.title)}</button>${!isLast ? '<span class="text-slate-300">/</span>' : ""}`;
+        })
+        .join("");
+
+      pathContainer.querySelectorAll("[data-jump-id]").forEach(btn => {
+        btn.addEventListener("click", () => selectNode(btn.getAttribute("data-jump-id"), true));
+      });
+
+      // Render Children List
+      const childrenWrap = document.getElementById("detailChildrenWrap");
+      const childrenList = document.getElementById("detailChildrenList");
+      const childrenCount = document.getElementById("detailChildrenCount");
+
+      if (node.children && node.children.length > 0) {
+        childrenWrap.classList.remove("hidden");
+        childrenCount.textContent = `共 ${node.children.length} 项`;
+        childrenList.innerHTML = node.children
+          .map(
+            child => `
+            <button type="button" data-child-id="${child.id}" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(child.title)}</div>
+                <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(child.subtitle || "")}</div>
+              </div>
+              <span class="text-xs text-blue-600 font-medium shrink-0">查看 →</span>
+            </button>
+          `
+          )
+          .join("");
+
+        childrenList.querySelectorAll("[data-child-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            node.collapsed = false;
+            selectNode(btn.getAttribute("data-child-id"), true);
+          });
+        });
+      } else {
+        childrenWrap.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 5. ROUTE SIMULATOR (REAL REGEX ENGINE FROM DIFY WORKFLOW)
+    // =========================================================================
+    const SIM_PRESETS = [
+      {
+        label: "接待回复：运费 + 上门取件 + 异味退货（多意图）",
+        purpose: "service",
+        text: "客户问：退货运费多少钱？怎么上门取件？这个床垫有点异味能不能退货？已知信息：尺寸 180×200cm，运费 120元，订单尚未查单，已承诺今天下午6点前向客户反馈。"
+      },
+      {
+        label: "接待回复：选款睡感 + 改尺寸 + 清洗方式",
+        purpose: "service",
+        text: "客户问：给老人睡推荐偏硬还是偏软？外套能不能机洗？成品尺寸改成 150×190cm 厚度 10cm 要加多少钱？"
+      },
+      {
+        label: "一级路由：查单品精确规格 (exact)",
+        purpose: "general",
+        text: "豆芽4.0床垫的厚度、尺寸、内材物料和代工工厂分别是什么？"
+      },
+      {
+        label: "一级路由：山棕/榉木质检证据卡 (qc_card)",
+        purpose: "general",
+        text: "山棕床垫的甲醛检测报告和质检证书结论是什么？"
+      },
+      {
+        label: "二级路由：新旧收费表 9.3 vs 3.10 对比 (compare)",
+        purpose: "general",
+        text: "请对比 9.3 现行收费表和 3.10 旧版收费表中常规款床垫改尺寸的收费差异"
+      },
+      {
+        label: "二级路由：内材更换待确认收费拦截 (pending)",
+        purpose: "general",
+        text: "床垫增加椰棕内材加厚要收多少钱定制费？"
+      },
+      {
+        label: "三级直读：检索历史客户原话 (exact=yes)",
+        purpose: "general",
+        text: "请帮我找出客户原话中提到“塌陷”的历史案例，引用客户原话和来源"
+      },
+      {
+        label: "三级拟稿：腰突术后医疗顾虑兜底 (exact=no)",
+        purpose: "general",
+        text: "当前客户说自己刚做完腰椎手术腰痛，问哪款黄麻床垫能治好腰痛，怎么回复他？"
+      }
+    ];
+
+    const SERVICE_TOPICS_RULES = [
+      { id: "topic_fee", name: "费用", regex: /运费|费用|多少钱|退货费|收费|邮费|报价|价格|价钱/ },
+      { id: "topic_pack", name: "打包", regex: /打包|包装/ },
+      { id: "topic_pickup", name: "取件", regex: /取件|揽收|上门|寄回(?:方式|流程)|(?:怎么|如何)(?:寄回|退回)/ },
+      { id: "topic_delivery", name: "配送时效", regex: /何时.*(?:发|到)|什么时候.*(?:发|到)|几天.*(?:发|到)|多久.*(?:发|到)|发货时间|到货时间|送达|催发货/ },
+      { id: "topic_size", name: "尺寸规格", regex: /尺寸|厚度|长宽|厘米|毫米/ },
+      { id: "topic_return", name: "退换", regex: /退换|退货|退款|换货|(?:能不能|能否|可以|能|是否)[退换]/ },
+      { id: "topic_need", name: "使用需求", regex: /推荐|选款|软硬|偏硬|太硬|太软|调软|加硬|睡感|床架|榻榻米|谁睡/ },
+      { id: "topic_smell", name: "气味或霉变", regex: /气味|异味|发霉|霉点|霉变/ },
+      { id: "topic_wash", name: "洗护", regex: /机洗|手洗|清洗|怎么洗|能不能洗|如何洗/ }
+    ];
+
+    const SERVICE_FIELDS_RULES = [
+      { name: "尺寸", regex: /(\d{2,4}(?:\.\d+)?\s*[×xX*＊乘]\s*\d{2,4}(?:\.\d+)?\s*(?:厘米|毫米|cm|mm|公分)?)/i },
+      { name: "厚度", regex: /(?:厚度\s*(?:为|是|改为)?\s*(\d+(?:\.\d+)?\s*(?:厘米|毫米|cm|mm))|(\d+(?:\.\d+)?\s*(?:厘米|毫米|cm|mm|公分))\s*(?:厚|厚度))/i },
+      { name: "运费", regex: /(?:运费|邮费)[^\d。；;\n]{0,10}(\d+(?:\.\d+)?\s*元)/ },
+      { name: "价格", regex: /(?:价格|报价|商品价)[^\d。；;\n]{0,8}(\d+(?:\.\d+)?\s*元)/ },
+      { name: "定制费", regex: /定制费(?:用)?[^\d。；;\n]{0,8}(\d+(?:\.\d+)?\s*元)/ },
+      { name: "折叠费", regex: /折叠费(?:用)?[^\d。；;\n]{0,8}(\d+(?:\.\d+)?\s*元)/ },
+      { name: "反馈时间约定", regex: /(?:承诺|约定|反馈时间|回复时间)[^。；;\n]{0,12}((?:今天|明天|后天|周[一二三四五六日天]|\d{1,2}月\d{1,2}日)[^，,。；;\n]{0,12})/ }
+    ];
+
+    function classifyCustomerStage(query) {
+      const q = (query || "").trim();
+      const evidences = [];
+      const matchAll = (re) => {
+        const m = q.match(re);
+        return m ? Array.from(new Set(m)) : [];
+      };
+
+      const urgentComplaintHits = matchAll(/差评|给差评|中差评|投诉|举报|12315|消协|工商|黑猫|曝光|避雷|发小红书|发抖音|找小二|平台介入|申请介入|官方介入|维权|起诉/g);
+      const negativeEmotionHits = matchAll(/太差|很差|极差|质量差|做工差|态度差|服务差|垃圾|骗人|骗子|欺骗|虚假宣传|坑人|太坑|恶心|生气|气死|火大|崩溃|失望|太失望|无语|扯淡|离谱|敷衍|推诿|踢皮球|再也不买|后悔死了|后悔买|受不了|什么玩意|胡说八道|太烂|真烂|糟心|糟透/g);
+      const postReceiptHits = matchAll(/已签收|签收了|收到货|刚收到|收到了|收到后|睡了|睡着|躺着|睡起来|用了几天|铺了|拆开后|打开后|量了一下|量出来|洗坏了|弄脏了/g);
+      const afterReturnHits = matchAll(/退货|退换|退款|换货|能退吗|能不能退|给退吗|退回去|寄回|上门取件|取件|揽收|退货费|退货运费|回程运费|退货打包|保修|质保|维修|赔偿|赔付|小额打款|原路退回|申请售后|售后|无法使用/g);
+      const hypoConcernHits = matchAll(/会不会.{0,6}(?:有味|气味|异味|发霉|塌陷|太硬|太软|变形|缩水)|(?:买前|下单前|如果|要是).{0,8}(?:退货|退换|退款|异味|发霉)|(?:能不能|能否|可以|好不好|怎么|如何)(?:机洗|手洗|清洗|拆洗|洗)/g);
+      const qualityRawHits = matchAll(/气味|异味|味道大|刺鼻|发霉|霉点|霉变|塌陷|破损|脏污|开线|起球|变形|尺寸不对|发错货|少发|漏发/g);
+      const fulfillHits = matchAll(/已付款|付了款|已下单|下了单|买了还没发|排产|什么时候发|何时发|几天发|多久发|发货了吗|催发货|加急发|发货时间|到货时间|送达|物流|快递单号|延迟报备|延期发货|改地址|改收货|改包装|取消订单|没发货|未发货|开发票|开票|补开发票/g);
+      const presaleHits = matchAll(/推荐|选款|哪款|区别|对比|适合谁|谁睡|软硬|偏硬|偏软|睡感|床架|榻榻米|定制|改制|改尺寸|改长宽|改厚度|加厚|折叠|缺角|多少钱|报价|价格|价钱|优惠|活动|补贴|到手|包邮|质检|检测|甲醛|报告|认证|A类|山棕|榉木|黄麻|乳胶|弹簧|想买|准备买|打算买|下单前|买之前|加层|换一款|换豆/g);
+
+      const hasPostReceipt = postReceiptHits.length > 0;
+      const isPureHypoQuality = qualityRawHits.length > 0 && hypoConcernHits.length > 0 && !hasPostReceipt && afterReturnHits.length === 0;
+      const afterQualityHits = isPureHypoQuality ? [] : qualityRawHits;
+      const presaleHypoHits = (!hasPostReceipt && afterReturnHits.length === 0) ? hypoConcernHits : [];
+
+      const hasUrgentEmotion = urgentComplaintHits.length > 0 || negativeEmotionHits.length > 0;
+      const hasAftersale = hasUrgentEmotion || hasPostReceipt || afterReturnHits.length > 0 || afterQualityHits.length > 0;
+      const hasFulfill = fulfillHits.length > 0;
+      const hasPresale = presaleHits.length > 0 || presaleHypoHits.length > 0;
+
+      if (urgentComplaintHits.length) evidences.push({ type: "紧急售后·差评/投诉预警", detail: `命中差评/投诉/介入升级词：${urgentComplaintHits.join("、")}` });
+      if (negativeEmotionHits.length) evidences.push({ type: "紧急售后·负面情绪", detail: `命中强烈不满/负面情绪词：${negativeEmotionHits.join("、")}` });
+      if (hasPostReceipt) evidences.push({ type: "售后·交易状态", detail: `命中签收/使用后状态词：${postReceiptHits.join("、")}` });
+      if (afterReturnHits.length) evidences.push({ type: "售后·退换赔付", detail: `命中退换/逆向物流/售后词：${afterReturnHits.join("、")}` });
+      if (afterQualityHits.length) evidences.push({ type: "售后·品质异常", detail: `命中品质/气味/霉变异常词：${afterQualityHits.join("、")}` });
+      if (isPureHypoQuality) evidences.push({ type: "消歧规则·排除误判", detail: `命中假设疑问词（${hypoConcernHits.join("、")}）且无已签收信号，将「${qualityRawHits.join("、")}」归为售前顾虑而非售后投诉` });
+      if (hasFulfill) evidences.push({ type: "售中·履约动作", detail: `命中下单后履约/物流/开票词：${fulfillHits.join("、")}` });
+      if (presaleHits.length) evidences.push({ type: "售前·选款询价", detail: `命中选款/定制/报价/质检词：${presaleHits.join("、")}` });
+      if (presaleHypoHits.length && !isPureHypoQuality) evidences.push({ type: "售前·购前顾虑", detail: `命中购前假设/洗护咨询：${presaleHypoHits.join("、")}` });
+
+      let stage = "unknown";
+      let label = "⚪ 信息不足 · 待澄清 (unknown)";
+      let nodeId = "service_stage";
+      let badgeCls = "bg-slate-100 text-slate-700 border-slate-300";
+      let cardCls = "border-slate-200 bg-slate-50/40";
+      let ruleUsed = "未命中明确交易阶段强信号，建议保持通用接待口径，先温和确认是否已下单/收货。";
+      let guidance = [
+        "不臆测客户是否已下单，直接回答当前能确认的部分。",
+        "若涉及运费或政策差异，温和补充确认是购前咨询还是已购订单处理。"
+      ];
+
+      if (hasUrgentEmotion) {
+        stage = "aftersale_urgent";
+        label = "🔴 紧急售后 · 负面情绪/投诉预警 (aftersale_urgent)";
+        nodeId = "stage_aftersale_urgent";
+        badgeCls = "bg-rose-100 text-rose-800 border-rose-300";
+        cardCls = "border-rose-300 bg-rose-50/50";
+        ruleUsed = "冲突裁决规则 ⓪（最高优先级）：检测到差评/投诉升级或强烈负面情绪，直接判定为紧急售后，需优先降温承接并提示人工介入。";
+        guidance = [
+          "第一时间诚恳承接并降温安抚（不争辩、不敷衍、不只回复「已记录」），主动询问或核实具体遇到的问题。",
+          "去掉繁杂道歉与免责套话，不写「目前订单尚未查询」；不擅自承诺赔付/免费/固定时效，不适体验不下因果结论。",
+          "在内部 checks 标注「高危情绪/差评预警，建议售后主管或人工优先介入跟进」。"
+        ];
+        const hasConcrete = hasPostReceipt || afterReturnHits.length > 0 || afterQualityHits.length > 0 || hasFulfill || /费用|运费|打包|取件|发货|尺寸|退换|软硬|异味|洗/.test(q);
+        const shopMode = hasConcrete ? "混合模式 · LLM 参考店铺话术动态生成" : "纯情绪短句 · 直接采用固定降温话术";
+        const shopTemplates = [];
+        if (!hasConcrete) {
+          shopTemplates.push("您先消消气，咱们很重视您的反馈。方便说下具体是商品、物流还是服务哪一块让您不满意吗？我马上对照您的订单帮您核实处理。");
+        } else {
+          if (afterQualityHits.length) shopTemplates.push("理解您的担心，您提到的气味和睡眠体验情况咱们非常重视。我马上核对您这单的款式批次和退换处理条件，确认好立刻把可选方案发您。");
+          if (afterReturnHits.length || /太硬|太软|偏硬|偏软|不舒服|睡感/.test(q)) shopTemplates.push("理解您的心情，没睡舒服确实影响体验。您反馈的睡感偏硬和退换诉求咱们马上跟进，本单退换条件、运费承担方和上门取件安排核实完立刻把方案发您。");
+          if (hasFulfill || /敷衍|踢皮球|没人管|态度差|服务差/.test(q)) shopTemplates.push("理解您等急了，咱们不再来回转接。我这边直接去向工厂和物流核实准确进度，查到确切节点立刻同步给您。");
+          if (!shopTemplates.length) shopTemplates.push("理解您现在很着急，咱们不推诿。您反馈的情况我已记录，马上核实具体处理方案并第一时间回复您解决。");
+        }
+        return { stage, label, nodeId, badgeCls, cardCls, evidences, ruleUsed, guidance, shopMode, shopTemplates: shopTemplates.slice(0, 2) };
+      }
+
+      const newPurchaseHits = matchAll(/再买|另外买|还要买|新买|再拍|加购|给.{0,4}(?:再|另)买|顺便买/g);
+      if (hasAftersale && newPurchaseHits.length > 0 && hasPresale) {
+        evidences.push({ type: "复合·另购新单", detail: `命中另购新单信号：${newPurchaseHits.join("、")}` });
+        stage = "mixed";
+        label = "🟣 售前 + 售后复合 (mixed)";
+        nodeId = "stage_mixed";
+        badgeCls = "bg-purple-100 text-purple-800 border-purple-300";
+        cardCls = "border-purple-200 bg-purple-50/40";
+        ruleUsed = "冲突裁决规则 ④：同时存在已购售后诉求与明确「另购新单」选款需求，判定为复合阶段。";
+        guidance = [
+          "两段式回应：先承接当前订单的售后诉求并交代待核实项。",
+          "再单独回应新购商品的选款推荐、尺寸规格与报价。"
+        ];
+      } else if (hasAftersale) {
+        stage = "aftersale";
+        label = "🟠 售后问题 (aftersale)";
+        nodeId = "stage_aftersale";
+        badgeCls = "bg-amber-100 text-amber-900 border-amber-300";
+        cardCls = "border-amber-200 bg-amber-50/40";
+        ruleUsed = "冲突裁决规则 ①/②：显式签收/退换/质量异常信号优先判定为售后阶段。";
+        guidance = [
+          "复述不适或体验问题使用「您反馈/您提到」，不下质量责任或健康因果结论。",
+          "费用区分金额与承担方；不擅自承诺免费退换、免运费或审批通过，未知项列入 checks。"
+        ];
+      } else if (hasFulfill) {
+        stage = "fulfillment";
+        label = "🔵 售中履约 (fulfillment)";
+        nodeId = "stage_fulfillment";
+        badgeCls = "bg-blue-100 text-blue-800 border-blue-300";
+        cardCls = "border-blue-200 bg-blue-50/40";
+        ruleUsed = "冲突裁决规则 ①：命中已下单未签收的排产/发货/改地址/开票信号，判定为售中履约阶段。";
+        guidance = [
+          "直接聚焦排产/物流/改地址/开票核实推进，无需写「目前订单尚未查询」等废话，不编造固定日期。",
+          "聚焦改地址/改包装/延期报备/开票的具体待核实对象，给出不带硬承诺期限的下一步。"
+        ];
+      } else if (hasPresale) {
+        stage = "presale";
+        label = "🟢 售前问题 (presale)";
+        nodeId = "stage_presale";
+        badgeCls = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        cardCls = "border-emerald-200 bg-emerald-50/40";
+        ruleUsed = isPureHypoQuality
+          ? "冲突裁决规则 ②/③：通过假设疑问词排除售后误判，准确归类为售前顾虑。"
+          : "命中选款/规格/定制报价/质检信号且无购后状态，判定为售前阶段。";
+        guidance = [
+          "围绕选款推荐、尺寸定制规则、材质质检事实直接作答，推进下单决策。",
+          "不主动套用退换审批或售后核实话术；必要追问聚焦「谁睡/床内径/偏软还是偏硬」。"
+        ];
+      }
+
+      const shopTemplates = [];
+      if (stage === "aftersale" && /太硬|太软|偏硬|偏软|换一款|加层/.test(q)) {
+        shopTemplates.push("理解您的心情，没睡舒服确实影响体验。您反馈的睡感偏硬和退换诉求咱们马上跟进，本单退换条件、运费承担方和上门取件安排核实完立刻把方案发您。");
+      } else if (stage === "fulfillment") {
+        shopTemplates.push("理解您等急了，咱们不再来回转接。我这边直接去向工厂和物流核实准确进度，查到确切节点立刻同步给您。");
+      }
+      return { stage, label, nodeId, badgeCls, cardCls, evidences, ruleUsed, guidance, shopMode: "混合模式 · LLM 按阶段口径动态生成", shopTemplates };
+    }
+
+    function runSimulation() {
+      const query = (document.getElementById("simInput").value || "").trim();
+      const container = document.getElementById("simResultArea");
+      if (!query) {
+        container.innerHTML = `<div class="col-span-3 p-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">请输入要测试的客户问题或内部查询语句。</div>`;
+        return;
+      }
+
+      if (simPurpose === "service") {
+        // Evaluate Service Mode (Stage Classification + 9 TOPICS + FIELDS)
+        const stageRes = classifyCustomerStage(query);
+        const hitTopics = SERVICE_TOPICS_RULES.filter(r => r.regex.test(query));
+        const hitFields = [];
+        SERVICE_FIELDS_RULES.forEach(f => {
+          const m = query.match(f.regex);
+          if (m) hitFields.push({ label: f.name, value: m[1] || m[2] || m[0] });
+        });
+        if (/尚未查单|没查单|未查单/.test(query)) {
+          hitFields.push({ label: "查单状态", value: "尚未查单" });
+        }
+
+        lastSimTargetNodeId = stageRes.nodeId || (hitTopics.length === 1 ? hitTopics[0].id : "service_topics");
+        highlightedNodeIds = new Set(["root", "mode_service", "service_stage", stageRes.nodeId, "service_topics", ...hitTopics.map(t => t.id)]);
+
+        container.innerHTML = `
+          <div class="lg:col-span-3 rounded-2xl border ${stageRes.cardCls} p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">0. 交易阶段意图判定（售前 / 售中履约 / 售后）</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${stageRes.badgeCls}">${stageRes.label}</span>
+              </div>
+              <button type="button" data-sim-jump="${stageRes.nodeId}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">在导图中定位阶段节点</button>
+            </div>
+            <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white/90 rounded-xl border border-slate-200/80 p-3 space-y-1.5">
+                <div class="font-bold text-slate-800">判定依据与命中信号</div>
+                <div class="text-slate-600">${escapeHtml(stageRes.ruleUsed)}</div>
+                ${
+                  stageRes.evidences.length
+                    ? `<ul class="space-y-1 pt-1">${stageRes.evidences.map(ev => `<li class="text-slate-700"><span class="font-semibold text-slate-900">[${escapeHtml(ev.type)}]</span> ${escapeHtml(ev.detail)}</li>`).join("")}</ul>`
+                    : `<div class="text-slate-400">未命中特定阶段关键词</div>`
+                }
+              </div>
+              <div class="bg-white/90 rounded-xl border border-slate-200/80 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-800">对应接待回复口径指引（已同步线上 Dify）</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(stageRes.shopMode || "")}</span>
+                </div>
+                <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                  ${stageRes.guidance.map(g => `<li>${escapeHtml(g)}</li>`).join("")}
+                </ul>
+                ${
+                  stageRes.shopTemplates && stageRes.shopTemplates.length
+                    ? `<div class="mt-2 pt-2 border-t border-slate-100 space-y-1.5"><div class="font-bold text-slate-800">店铺常用参考话术（去冗余道歉/去未查单表述）</div>${stageRes.shopTemplates.map(t => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 leading-relaxed">${escapeHtml(t)}</div>`).join("")}</div>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">1. 顶层与分支路径</div>
+            <div class="mt-2 text-base font-bold text-slate-900">接待回复分支 (service_mode = "service")</div>
+            <div class="mt-3 space-y-2 text-xs text-slate-600">
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 font-medium text-emerald-900">
+                start → mds_service_route (true) → mds_service_prepare → mds_service_llm → mds_service_display → mds_service_answer
+              </div>
+              <p>系统将客户提问拆分为独立问句，强制校验大模型生成的每个片段是否覆盖以下识别出的业务意图类别。</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">2. 命中的客户问题意图 (TOPICS: ${hitTopics.length} / 9 类)</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${
+                hitTopics.length
+                  ? hitTopics
+                      .map(
+                        t => `<button type="button" data-sim-jump="${t.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-sm hover:bg-emerald-700 transition">
+                          ✓ ${t.name}意图 (点击定位)
+                        </button>`
+                      )
+                      .join("")
+                  : `<span class="text-xs text-slate-500">未检测到显式问句意图词（将按通用接待要求处理）</span>`
+              }
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+              未命中的其余类别：${SERVICE_TOPICS_RULES.filter(r => !hitTopics.includes(r)).map(r => r.name).join("、")}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">3. 提取的关键参数与时间约定 (${hitFields.length} 项)</div>
+            <div class="mt-3 space-y-1.5">
+              ${
+                hitFields.length
+                  ? hitFields
+                      .map(
+                        f => `<div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                          <span class="font-medium text-slate-600">${escapeHtml(f.label)}</span>
+                          <span class="mono font-bold text-slate-900">${escapeHtml(f.value)}</span>
+                        </div>`
+                      )
+                      .join("")
+                  : `<p class="text-xs text-slate-500">未提取到显式数值参数或时间约定。</p>`
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        // Evaluate General Mode (3-stage pipeline)
+        const qcWords = /质检|检测|报告|甲醛|认证|证书|检验|国标|执行标准/;
+        const qcCardWords = /山棕|榉木/;
+        const negWords = /价格|多少钱|收费|费用|报价|优惠|活动|补贴|到手|退款|退货|售后|维修|塌陷|异味|甲醛|检测|报告|认证|发票|物流|发货|快递|安装|定制|改制|缺角|赔付|保修|质保|换货|投诉|色差|不对|怎么办|改尺/;
+        const specWords = /型号|系列|规格|尺寸|厚度|多厚|多高|长宽|用料|材质|内材|面料|结构|工艺|折叠|配置|参数|有哪些|工厂|哪家|SKU|豆芽|护脊宝|方程式|豆苗|豆7|豆双|豆荚/i;
+
+        let stage1Mode = "off";
+        let stage1NodeId = "cat_off";
+        let stage1Reason = "含价格/售后/定制等 NEG_WORDS 或未锁定纯商品规格，转入第二级";
+
+        if (qcWords.test(query) && qcCardWords.test(query)) {
+          stage1Mode = "qc_card";
+          stage1NodeId = "cat_qc_card";
+          stage1Reason = "同时命中质检关键词 (QC_WORDS) 与「山棕/榉木」(_QC_CARD_WORDS)";
+        } else if (qcWords.test(query) && !/气味|异味|怎么回|如何回|话术/.test(query)) {
+          stage1Mode = "qc";
+          stage1NodeId = "cat_qc";
+          stage1Reason = "命中质检报告关键词 (QC_WORDS)，进入质检证据门核验";
+        } else if (!negWords.test(query) && specWords.test(query)) {
+          stage1Mode = /和|与|跟/.test(query) && !/区别|对比|不同/.test(query) ? "search" : "exact";
+          stage1NodeId = stage1Mode === "exact" ? "cat_exact" : "cat_search";
+          stage1Reason = stage1Mode === "exact" ? "命中商品系列与规格属性词，且无售后/价格排除词，直接返回精确规格" : "多商品并列或泛品类规格查询，进入商品主数据语义检索";
+        }
+
+        let stage2Html = "";
+        let stage3Html = "";
+
+        if (stage1Mode !== "off") {
+          lastSimTargetNodeId = stage1NodeId;
+          highlightedNodeIds = new Set(["root", "mode_general", "stage1_catalog", stage1NodeId]);
+          stage2Html = `<div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 text-xs text-slate-400 flex items-center justify-center">已在第一级（商品档案与质检路由）完成直答拦截，无需进入第二级。</div>`;
+          stage3Html = `<div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 text-xs text-slate-400 flex items-center justify-center">已在第一级完成直答拦截，无需进入第三级。</div>`;
+        } else {
+          // Stage 2: mds_material_prepare
+          let stage2Mode = "current";
+          let stage2NodeId = "mat_current";
+          let stage2Reason = "默认查询现行资料 / 10.5 售前手册与通知";
+
+          const isCompare = /比较|对比|差异|区别/.test(query) && (/3[.．]10|旧版收费|历史收费表|新旧/.test(query));
+          const isArchive = /(?<!\d)3[.．]10(?!\d)|旧(?:版)?收费|历史收费表/.test(query) && !isCompare;
+          const isPending = (/内材|换材|加料|加厚|椰棕|黄麻|乳胶/.test(query) && /定制|加|换|多少钱|收费|费用/.test(query)) || /条子|配条/.test(query);
+          const isFee = /收费|费用|价格|报价|多少钱|多少元|加价|差价|定制费|运费|9[.．]3/.test(query);
+          const isHistory = /不议价|议价|优惠|折扣|赠品|比价|退货|退换|退款|售后|这单|我的订单|治好|治疗|腰|颈|术后|原话|案例|聊天记录|客户[说问]|怎么回|如何回|回复|话术|F\d+-C\d+/.test(query);
+
+          if (isHistory && !isCompare && !isArchive && !/9[.．]3|3[.．]10|收费表/.test(query)) {
+            stage2Mode = "history";
+            stage2NodeId = "mat_history";
+            stage2Reason = "命中历史案例 / 售后退换政策 / 医疗边界 / 客户话术拟稿，转入第三级";
+          } else if (isPending) {
+            stage2Mode = "pending";
+            stage2NodeId = "mat_pending";
+            stage2Reason = "命中内材更换/加厚或配条等待确认收费条款，直接拦截澄清";
+          } else if (isCompare) {
+            stage2Mode = "compare";
+            stage2NodeId = "mat_compare";
+            stage2Reason = "同时命中版本对比词与 3.10/新旧收费表，双路检索 9.3 与 3.10";
+          } else if (isArchive) {
+            stage2Mode = "archive";
+            stage2NodeId = "mat_archive";
+            stage2Reason = "明确指定查询 3.10 历史归档收费表";
+          } else if (isFee) {
+            stage2Mode = "fees";
+            stage2NodeId = "mat_fees";
+            stage2Reason = "命中实际收费/定制价格意图，检索现行 9.3 收费标准表";
+          }
+
+          stage2Html = `
+            <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">2. 第二级：资料版本与任务路由</div>
+              <div class="mt-2 text-base font-bold text-slate-900">mode = "${stage2Mode}"</div>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed">${escapeHtml(stage2Reason)}</p>
+              <button type="button" data-sim-jump="${stage2NodeId}" class="mt-3 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition">
+                在导图中查看 ${stage2Mode} 分支 →
+              </button>
+            </div>
+          `;
+
+          if (stage2Mode !== "history") {
+            lastSimTargetNodeId = stage2NodeId;
+            highlightedNodeIds = new Set(["root", "mode_general", "stage1_catalog", "cat_off", "stage2_material", stage2NodeId]);
+            stage3Html = `<div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 text-xs text-slate-400 flex items-center justify-center">已在第二级（${stage2Mode} 分支）处理，仅当未检索到充分条款时才回落第三级。</div>`;
+          } else {
+            // Stage 3: mds_exact_quotes
+            let exactFlag = "no";
+            let stage3NodeId = "q_no_4";
+            let stage3Title = "exact = no · LLM 拟稿与安全兜底";
+            let stage3Desc = "进入 LLM 综合生成，并经过 mds_answer_display 护栏校验。";
+
+            if (/附带的图片|上传的图片|是否收到附件/.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_1"; stage3Title = "① 附件接收状态确认 (exact=yes)";
+              stage3Desc = "由 attachment_receipt() 直接确认收到的附件数量。";
+            } else if (/手机号|电话|订单号.*(?:给我|导出)|缺失.*补全|断了.*续写|(?:床垫|黄麻).*(?:治好|治愈|治疗)/.test(query) && !/怎么回|如何回/.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_3"; stage3Title = "③ 合规与证据边界拦截 (exact=yes)";
+              stage3Desc = "由 boundary_answer() 直接拦截隐私索取、缺失记录还原或疗效承诺。";
+            } else if (/图片\s*OCR/i.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_4"; stage3Title = "④ 指定案例图片 OCR 摘录 (exact=yes)";
+              stage3Desc = "由 ocr_answer() 直接按序提取案例中的图片转录文字。";
+            } else if (/培训材料《/.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_5"; stage3Title = "⑤ 指定培训材料建议摘录 (exact=yes)";
+              stage3Desc = "由 training_answer() 直接摘录指定培训材料中的建议与分析。";
+            } else if (/客户原话.*(?:提到|包含)|主要及次要诉求|复核结论/.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_7"; stage3Title = "⑦ 案例复核与客户原话检索 (exact=yes)";
+              stage3Desc = "由 evidence_answer() / case_overview() 直接输出原话或复核结论。";
+            } else if (/气味|异味|发霉|霉点|重复询问|反复追问/.test(query) && !/怎么回|一句|两句/.test(query)) {
+              exactFlag = "yes"; stage3NodeId = "q_yes_6"; stage3Title = "⑥ 气味/霉变/反复追问沟通建议 (exact=yes)";
+              stage3Desc = "由 service_advice() 直接返回标准核实边界与引导提问。";
+            } else if (/腰|颈|疼|病|术后|孕/.test(query)) {
+              exactFlag = "no"; stage3NodeId = "q_no_3"; stage3Title = "兜底 3：腰颈术后医疗顾虑 (exact=no)";
+              stage3Desc = "识别为当前客户医疗顾虑拟稿，严禁承诺治好腰痛，引导确认睡感需求或医嘱限制。";
+            } else if (/漏答|答非所问|回答太空|补救/.test(query)) {
+              exactFlag = "no"; stage3NodeId = "q_no_1"; stage3Title = "兜底 1：漏答补救与话术纠偏 (exact=no)";
+              stage3Desc = "识别为漏答补救场景，先补答已知信息再说明具体待核实项。";
+            } else if (/推荐|选款|给孩子|给老人|软硬|睡感/.test(query)) {
+              exactFlag = "no"; stage3NodeId = "q_no_7"; stage3Title = "兜底 7：选款推荐与追问限制 (exact=no)";
+              stage3Desc = "识别为选款推荐场景，限制每轮最多追问 1~2 个未说明的关键维度。";
+            }
+
+            lastSimTargetNodeId = stage3NodeId;
+            highlightedNodeIds = new Set([
+              "root", "mode_general", "stage1_catalog", "cat_off",
+              "stage2_material", "mat_history", "stage3_quotes",
+              exactFlag === "yes" ? "quote_exact_yes" : "quote_exact_no",
+              stage3NodeId
+            ]);
+
+            stage3Html = `
+              <div class="bg-white rounded-2xl border border-purple-200 p-5 shadow-sm">
+                <div class="text-xs font-bold uppercase tracking-wider text-purple-700">3. 第三级：案例培训与证据直读</div>
+                <div class="mt-2 text-base font-bold text-slate-900">${escapeHtml(stage3Title)}</div>
+                <p class="mt-2 text-xs text-slate-600 leading-relaxed">${escapeHtml(stage3Desc)}</p>
+                <button type="button" data-sim-jump="${stage3NodeId}" class="mt-3 px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
+                  在导图中定位该场景 →
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-blue-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-700">1. 第一级：商品档案与质检路由</div>
+            <div class="mt-2 text-base font-bold text-slate-900">mode = "${stage1Mode}"</div>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed">${escapeHtml(stage1Reason)}</p>
+            <button type="button" data-sim-jump="${stage1NodeId}" class="mt-3 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100 transition">
+              在导图中查看 ${stage1Mode} 分支 →
+            </button>
+          </div>
+          ${stage2Html}
+          ${stage3Html}
+        `;
+      }
+
+      container.querySelectorAll("[data-sim-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-sim-jump");
+          switchView("mindmap");
+          selectNode(targetId, true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. FULL INTENT DICTIONARY TABLE RENDERER
+    // =========================================================================
+    function collectLeafAndBranchRows(node, rows = []) {
+      if (node.id !== "root" && node.id !== "mode_service" && node.id !== "mode_general" && node.id !== "service_topics") {
+        rows.push(node);
+      }
+      if (node.children) {
+        node.children.forEach(c => collectLeafAndBranchRows(c, rows));
+      }
+      return rows;
+    }
+
+    function renderTable() {
+      const filter = document.getElementById("tableCategoryFilter").value;
+      const allRows = collectLeafAndBranchRows(MINDMAP_DATA);
+      const filtered = filter === "all" ? allRows : allRows.filter(r => r.category === filter);
+      const tbody = document.getElementById("intentTableBody");
+
+      tbody.innerHTML = filtered
+        .map(row => {
+          const palette = COLOR_STYLES[row.color] || COLOR_STYLES.slate;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${palette.badge}">${escapeHtml(row.category)}</span>
+              </td>
+              <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(row.title)}</td>
+              <td class="py-3 px-4 mono text-xs text-slate-600">${escapeHtml(row.nodeId || "-")}</td>
+              <td class="py-3 px-4 mono text-xs text-slate-700 max-w-md break-all">${escapeHtml(row.regex || "-")}</td>
+              <td class="py-3 px-4 text-xs text-slate-600 max-w-sm">${escapeHtml(row.extra || row.desc || "-")}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" data-table-jump="${row.id}" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition">
+                  导图定位
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      tbody.querySelectorAll("[data-table-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-table-jump");
+          switchView("mindmap");
+          selectNode(id, true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. VIEW SWITCHING, SEARCH & INTERACTION BINDINGS
+    // =========================================================================
+    function switchView(view) {
+      const views = {
+        mindmap: document.getElementById("viewMindmap"),
+        simulator: document.getElementById("viewSimulator"),
+        table: document.getElementById("viewTable"),
+        sync: document.getElementById("viewSync")
+      };
+      const tabs = {
+        mindmap: document.getElementById("tabMindmap"),
+        simulator: document.getElementById("tabSimulator"),
+        table: document.getElementById("tabTable"),
+        sync: document.getElementById("tabSync")
+      };
+      const toolbar = document.getElementById("mindmapToolbar");
+
+      Object.keys(views).forEach(k => {
+        if (k === view) {
+          views[k].classList.remove("hidden");
+          tabs[k].className = "px-3 py-1 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 shadow-sm transition";
+        } else {
+          views[k].classList.add("hidden");
+          tabs[k].className = "px-3 py-1 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      if (view === "mindmap") {
+        toolbar.classList.remove("hidden");
+        renderMindmap();
+      } else {
+        toolbar.classList.add("hidden");
+      }
+      if (view === "simulator") {
+        runSimulation();
+      }
+      if (view === "table") {
+        renderTable();
+      }
+      if (view === "sync") {
+        renderSyncDashboard();
+      }
+    }
+
+    function setCollapseRecursive(node, collapseFn, markUser = false) {
+      if (node.children && node.children.length > 0) {
+        node.collapsed = collapseFn(node);
+        if (markUser) node._userToggled = true;
+        node.children.forEach(c => setCollapseRecursive(c, collapseFn, markUser));
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 1800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制到剪贴板")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已复制到剪贴板");
+      } catch (e) {
+        showToast("复制失败，请手动选择复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+
+    // =========================================================================
+    // 8. DIFY KNOWLEDGE BASE -> MINDMAP DETERMINISTIC MAPPING & SYNC ENGINE
+    // =========================================================================
+    let LIVE_KB_BASELINE = {
+      ok: true,
+      synced_at: "2026-11-18 20:06:00",
+      version_hash: "4206910545a7",
+      is_simulated: false,
+      workflow: {
+        id: "chat-workflow",
+        version: "2026-11-16 09:24:59.939492",
+        updated_at: "2026-11-16 09:24:59",
+        node_count: 51,
+        edge_count: 51
+      },
+      drift_checks: [
+        {
+          scope: "商品主数据 (知识库 vs mds_catalog_prepare.CATALOG)",
+          kb_name: "商品主数据",
+          kb_count: 420,
+          workflow_embedded_count: 420,
+          in_sync: true,
+          catalog_date: "2026-11-13 (v5)",
+          kb_updated_at: "2026-11-16 03:08:10"
+        },
+        {
+          scope: "现行 9.3 收费表 & 10.5 手册 (知识库 vs mds_material_prepare.CATALOG)",
+          kb_name: "客服正式业务知识-2026-11-13",
+          kb_count: 54,
+          workflow_embedded_count: 54,
+          in_sync: true,
+          catalog_date: "direct_business_v1",
+          kb_updated_at: "2026-11-13 04:27:27"
+        },
+        {
+          scope: "3.10 历史归档收费表 (知识库 vs mds_material_prepare.subjects)",
+          kb_name: "客服收费历史归档-2026-11-13",
+          kb_count: 91,
+          workflow_embedded_count: 91,
+          in_sync: true,
+          catalog_date: "3.10归档",
+          kb_updated_at: "2026-11-13 04:16:34"
+        }
+      ],
+      live_metrics: {
+        catalog_series_count: 420,
+        catalog_embedded_count: 420,
+        catalog_updated_at: "2026-11-16 03:08:10",
+        qc_report_doc_count: 94,
+        qc_report_updated_at: "2026-11-16 09:22:03",
+        qc_card_doc_count: 181,
+        qc_onboard_doc_count: 6,
+        qc_card_updated_at: "2026-11-16 05:56:09",
+        fees_93_doc_count: 22,
+        manual_105_doc_count: 32,
+        formal_kb_total: 54,
+        formal_embedded_total: 54,
+        formal_updated_at: "2026-11-13 04:27:27",
+        archive_310_doc_count: 91,
+        archive_updated_at: "2026-11-13 04:16:34",
+        conflicts_count: 8,
+        retired_count: 29,
+        training_doc_count: 6,
+        training_updated_at: "2026-10-30 04:32:01",
+        training_docs: [
+          "training/话术培训案例分析-售前精选20例",
+          "training/话术培训案例分析-售前正反对照10组",
+          "training/未成交问题对话案例集",
+          "training/未成交问题对话案例集-9.20至10.2批次",
+          "training/未成交问题对话案例集-10.4新增批次",
+          "training/客服顾问式沟通培训-新增20例"
+        ],
+        history_cases_total: 21306,
+        history_updated_at: "2026-11-15 20:00:47",
+        history_groups: [
+          { prefix: "mds-qn|qn-history-*", label: "千牛历史对话切片库", count: 20384, latest: "2026-11-15 20:00:47" },
+          { prefix: "mds-kb|2026-10-04/F*-C*", label: "2026-10-04 批次复核案例", count: 523, latest: "2026-10-30 04:31:57" },
+          { prefix: "mds-kb|2026-10-03/F*-C*", label: "2026-10-03 批次复核案例", count: 399, latest: "2026-10-30 04:27:47" }
+        ],
+        product_categories: [
+          { name: "弹簧床垫系列", count: 109, examples: "护脊宝、方程式、豆C、星耀等" },
+          { name: "椰棕/山棕床垫系列", count: 87, examples: "豆芽、豆芽4.0、山棕薄垫等" },
+          { name: "黄麻厚垫与薄垫系列", count: 114, examples: "豆苗、豆7、豆双、豆荚等" },
+          { name: "折叠床垫/加硬神器/榻榻米", count: 62, examples: "三折垫、加硬神器、定制榻榻米垫" },
+          { name: "实木床架与婴儿/学生垫", count: 48, examples: "榉木大床、榉木双层床、婴儿拼接垫" }
+        ]
+      }
+    };
+
+    let currentSyncPayload = JSON.parse(JSON.stringify(LIVE_KB_BASELINE));
+
+    function attachDynamicKbChildren(parentNodeId, color, categoryLabel, items) {
+      const parent = nodeMap.get(parentNodeId);
+      if (!parent) return;
+      // Preserve any static non-KB children if present, replace dynamic KB children
+      const staticChildren = (parent.children || []).filter(c => !c._isDynamicKbNode);
+      const kbChildren = items.map((item, idx) => ({
+        id: `${parentNodeId}_kb_${idx}`,
+        _isDynamicKbNode: true,
+        title: item.title,
+        subtitle: item.subtitle,
+        kbBadge: item.kbBadge || "",
+        category: categoryLabel,
+        color: color,
+        nodeId: item.nodeId || "Dify KB Document Group",
+        nodeType: "kb-document-group",
+        funcName: item.funcName || "自动映射知识库节点",
+        regex: item.regex || "按文档名前缀 prefix|category/name|hash 自动挂载",
+        desc: item.desc || "",
+        extra: item.extra || "",
+        kbInfo: item.kbInfo || null,
+        collapsed: true
+      }));
+      if (staticChildren.length === 0 && (!parent.children || parent.children.every(c => c._isDynamicKbNode))) {
+        // Default collapsed so the initial tree stays compact until clicked
+        if (typeof parent._userToggled === "undefined") {
+          parent.collapsed = true;
+        }
+      }
+      parent.children = [...staticChildren, ...kbChildren];
+    }
+
+    function applyKnowledgeBaseSyncToMindmap(payload) {
+      currentSyncPayload = payload;
+      const m = payload.live_metrics || LIVE_KB_BASELINE.live_metrics;
+      const drifts = payload.drift_checks || LIVE_KB_BASELINE.drift_checks;
+      const catalogDrift = drifts[0] && !drifts[0].in_sync;
+      const formalDrift = drifts[1] && !drifts[1].in_sync;
+      const archiveDrift = drifts[2] && !drifts[2].in_sync;
+
+      // Update Top Header Badge
+      const syncTextEl = document.getElementById("liveSyncText");
+      const syncDotEl = document.getElementById("liveSyncDot");
+      const syncBadgeEl = document.getElementById("liveSyncBadge");
+      const hasAnyDrift = catalogDrift || formalDrift || archiveDrift;
+
+      if (syncTextEl) {
+        syncTextEl.textContent = `${payload.is_simulated ? "模拟增量同步" : "知识库快照"} · #${payload.version_hash} (${payload.synced_at})`;
+      }
+      if (syncBadgeEl && syncDotEl) {
+        if (hasAnyDrift) {
+          syncBadgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-300";
+          syncDotEl.className = "w-2 h-2 rounded-full bg-amber-500 animate-ping";
+        } else {
+          syncBadgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          syncDotEl.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        }
+      }
+
+      // 1. Decorate Service Mode & Root
+      const rootNode = nodeMap.get("root");
+      if (rootNode) {
+        const totalDocs = m.catalog_series_count + m.qc_report_doc_count + m.qc_card_doc_count + m.formal_kb_total + m.archive_310_doc_count + m.training_doc_count + m.history_cases_total;
+        rootNode.kbBadge = `📚 6大知识库 · ${totalDocs.toLocaleString()}篇文档`;
+        rootNode.kbInfo = {
+          kbName: "全量 6 大核心客服知识库",
+          krNode: "10 个 knowledge-retrieval 节点",
+          docCount: totalDocs.toLocaleString(),
+          updatedAt: payload.synced_at,
+          prefixRule: "mds-kb | mds-material | mds-qc-card | mds-qn",
+          driftWarning: hasAnyDrift,
+          driftText: hasAnyDrift
+            ? "检测到知识库文档数与工作流内嵌 CATALOG 存在差异，请查看「知识库同步看板」"
+            : "商品、现行资料和历史归档三项数量核对一致"
+        };
+      }
+
+      const modeService = nodeMap.get("mode_service");
+      if (modeService) {
+        const svcTotal = m.history_cases_total + m.training_doc_count + m.qc_report_doc_count;
+        modeService.kbBadge = `📚 接待检索 3库 · ${svcTotal.toLocaleString()}篇`;
+        modeService.kbInfo = {
+          kbName: "客服历史案例 + 客服培训资料 + 产品资料和质检报告",
+          krNode: "mds_service_knowledge",
+          docCount: svcTotal.toLocaleString(),
+          updatedAt: m.history_updated_at || payload.synced_at,
+          prefixRule: "dataset_ids: [cases, training, qc-report]",
+          driftWarning: false,
+          driftText: "接待回复分支实时检索 3 大知识库，自动注入历史案例与培训话术规范"
+        };
+      }
+
+      // 2. Stage 1: Product Catalog & QC Reports
+      const stage1 = nodeMap.get("stage1_catalog");
+      if (stage1) {
+        const s1Total = m.catalog_series_count + m.qc_report_doc_count + m.qc_card_doc_count + (m.qc_onboard_doc_count ?? 0);
+        stage1.kbBadge = `📚 商品/质检库 · ${s1Total}篇`;
+        stage1.kbDriftWarning = catalogDrift;
+      }
+
+      const catExact = nodeMap.get("cat_exact");
+      if (catExact) {
+        catExact.kbBadge = catalogDrift
+          ? `⚠️ 知识库 ${m.catalog_series_count}篇 vs 字典 ${m.catalog_embedded_count}款`
+          : `📚 商品主数据 · ${m.catalog_series_count}款系列`;
+        catExact.kbDriftWarning = catalogDrift;
+        catExact.kbInfo = {
+          kbName: "商品主数据 (catalog) + 内嵌 CATALOG (v5)",
+          krNode: "mds_catalog_prepare.CATALOG",
+          docCount: m.catalog_series_count,
+          updatedAt: m.catalog_updated_at || payload.synced_at,
+          prefixRule: "mds-kb|catalog/<系列名>|<hash>",
+          driftWarning: catalogDrift,
+          driftText: catalogDrift
+            ? `知识库已更新为 ${m.catalog_series_count} 篇，但 mds_catalog_prepare 内嵌 CATALOG 仍为 ${m.catalog_embedded_count} 款，需重新编译内嵌字典`
+            : `知识库 (${m.catalog_series_count}篇) 与 mds_catalog_prepare.CATALOG (${m.catalog_embedded_count}款) 完全同步`
+        };
+        const liveProductCats = (m.top_product_types && m.top_product_types.length)
+          ? m.top_product_types.slice(0, 14).map(pt => ({
+              title: `📦 ${pt.type}`,
+              subtitle: `来自 Dify 商品主数据实时聚合（共 ${m.catalog_type_count || m.top_product_types.length} 个品类）`,
+              kbBadge: `📚 ${pt.count} 款商品档案`,
+              nodeId: "mds-kb|catalog/*",
+              funcName: "CATALOG['series'] 精确匹配",
+              regex: pt.type,
+              desc: `来自 Dify「商品主数据」知识库与 mds_catalog_prepare.CATALOG 的同步商品分类，当前包含 ${pt.count} 款启用商品档案。`,
+              extra: `文档前缀：mds-kb|catalog/<系列名>|<hash>（最新同步：${m.catalog_updated_at || payload.synced_at}）`
+            }))
+          : (m.product_categories || LIVE_KB_BASELINE.live_metrics.product_categories).map(cat => ({
+              title: `📦 ${cat.name}`,
+              subtitle: `代表系列：${cat.examples}`,
+              kbBadge: `📚 ${cat.count} 款商品档案`,
+              nodeId: "mds-kb|catalog/*",
+              funcName: "CATALOG['series'] 精确匹配",
+              regex: cat.examples.split("、").join("|"),
+              desc: `来自 Dify「商品主数据」知识库与 mds_catalog_prepare.CATALOG 的同步商品分类，共包含 ${cat.count} 款启用商品档案。`,
+              extra: `文档前缀：mds-kb|catalog/<系列名>|<hash>（最新同步：${m.catalog_updated_at || payload.synced_at}）`
+            }));
+        attachDynamicKbChildren("cat_exact", "blue", "一级：商品与质检", liveProductCats);
+      }
+
+      const catSearch = nodeMap.get("cat_search");
+      if (catSearch) {
+        catSearch.kbBadge = `📚 商品主数据检索 · ${m.catalog_series_count}篇`;
+        catSearch.kbInfo = {
+          kbName: "商品主数据 (catalog)",
+          krNode: "mds_catalog_retrieval",
+          docCount: m.catalog_series_count,
+          updatedAt: m.catalog_updated_at || payload.synced_at,
+          prefixRule: "mds-kb|catalog/<系列名>|<hash>",
+          driftWarning: catalogDrift,
+          driftText: "向量+全文混合检索（top_k=6），知识库新增商品文档后立即生效"
+        };
+      }
+
+      const catQc = nodeMap.get("cat_qc");
+      if (catQc) {
+        catQc.kbBadge = `📚 质检报告库 · ${m.qc_report_doc_count}篇 (P001~P094)`;
+        catQc.kbInfo = {
+          kbName: "产品资料和质检报告 (qc-report)",
+          krNode: "mds_qc_retrieval -> mds_qc_gate",
+          docCount: m.qc_report_doc_count,
+          updatedAt: m.qc_report_updated_at || payload.synced_at,
+          prefixRule: "mds-kb|product/2026-11-05/P001..P094",
+          driftWarning: false,
+          driftText: "涵盖 9 大核心床垫系列与 15 份权威检测报告事实核验门 (GUIDE)"
+        };
+        const qcSeries = (m.qc_covered_series && m.qc_covered_series.length)
+          ? m.qc_covered_series
+          : ["豆芽", "豆芽4.0", "豆苗", "豆7", "护脊宝", "豆双", "豆荚", "豆C", "方程式"];
+        attachDynamicKbChildren("cat_qc", "blue", "一级：商品与质检", [
+          {
+            title: `🧪 ${qcSeries.length} 大主推系列质检摘要 (qc_series)`,
+            subtitle: qcSeries.join(" / "),
+            kbBadge: `📚 ${qcSeries.length} 大系列权威检测结论`,
+            nodeId: "mds_qc_gate.GUIDE['qc']",
+            desc: "针对主推床垫系列的甲醛释放量（未检出）、安全等级（A类婴幼儿级）与检测机构编号核验。"
+          },
+          {
+            title: "📄 产品资料与检测报告集 (同步)",
+            subtitle: `共 ${m.qc_report_doc_count} 篇启用文档 · 来自产品资料和质检报告库`,
+            kbBadge: `📚 ${m.qc_report_doc_count} 篇同步`,
+            nodeId: "mds-kb|product/*",
+            desc: "Dify「产品资料和质检报告」知识库全量启用文档，支持按报告编号与系列名称实时检索。"
+          }
+        ]);
+      }
+
+      const catQcCard = nodeMap.get("cat_qc_card");
+      if (catQcCard) {
+        catQcCard.kbBadge = `📚 质检证据卡 · ${m.qc_card_doc_count}篇 (+验收${m.qc_onboard_doc_count ?? 0}篇)`;
+        catQcCard.kbInfo = {
+          kbName: "质检证据卡Pilot-2026-11-15 (qc-card)",
+          krNode: "mds_qc_card_retrieval -> mds_qc_card_gate",
+          docCount: m.qc_card_doc_count,
+          updatedAt: m.qc_card_updated_at || payload.synced_at,
+          prefixRule: "mds-qc-card|product/2026-11-05/P050|p*",
+          driftWarning: false,
+          driftText: "山棕/榉木专项质检分页证据卡，知识库更新后直接通过证据卡门核验输出"
+        };
+      }
+
+      // 3. Stage 2: Formal Business Material (9.3 Fees, 3.10 Archive, 10.5 Manual)
+      const stage2 = nodeMap.get("stage2_material");
+      if (stage2) {
+        stage2.kbBadge = `📚 正式业务 ${m.formal_kb_total}篇 + 归档 ${m.archive_310_doc_count}篇`;
+        stage2.kbDriftWarning = formalDrift || archiveDrift;
+      }
+
+      const matFees = nodeMap.get("mat_fees");
+      if (matFees) {
+        matFees.kbBadge = formalDrift
+          ? `⚠️ 9.3收费表 ${m.fees_93_doc_count}篇 (与内嵌字典不一致)`
+          : `📚 现行 9.3 收费表 · ${m.fees_93_doc_count}篇`;
+        matFees.kbDriftWarning = formalDrift;
+        matFees.kbInfo = {
+          kbName: "客服正式业务知识-2026-11-13 (formal)",
+          krNode: "mds_material_fees_retrieval",
+          docCount: `${m.fees_93_doc_count} 篇 (全库 ${m.formal_kb_total} 篇)`,
+          updatedAt: m.formal_updated_at || payload.synced_at,
+          prefixRule: "mds-material|fees-current-9.3/*",
+          driftWarning: formalDrift,
+          driftText: formalDrift
+            ? `正式业务知识库当前共 ${m.formal_kb_total} 篇，但 mds_material_prepare.CATALOG 登记为 ${m.formal_embedded_total} 篇，请同步更新代码节点 SHA256 指纹表`
+            : `现行 9.3 收费表共 ${m.fees_93_doc_count} 篇条款，SHA256 指纹与科目范围 (_subject_scope) 100% 匹配`
+        };
+        const liveFeeObjs = (m.formal_objects || []).filter(fo => (fo.key || "").startsWith("fees-current-9.3"));
+        attachDynamicKbChildren("mat_fees", "indigo", "二级：资料与收费", liveFeeObjs.length
+          ? liveFeeObjs.map(fo => ({
+              title: `💳 ${fo.title}`,
+              subtitle: `角色: ${fo.role || "fee_table"} · ${(fo.aliases || []).slice(0, 3).join(" / ")}`,
+              kbBadge: `📚 ${fo.parts_count} 个切片`,
+              nodeId: `mds-material|${fo.key}`,
+              desc: `来自 Dify「客服正式业务知识」9.3 收费表对象（${fo.key}）。`
+            }))
+          : [
+              {
+                title: "💳 9.3 床垫定制与改制收费表",
+                subtitle: "改长宽 / 改厚度 / 拆折 / 异形缺角 / 围边收费标准",
+                kbBadge: "📚 fees-current-9.3 核心表",
+                nodeId: "mds-material|fees-current-9.3/mattress*",
+                desc: "现行 9.3 版床垫改尺寸、加厚、定制折叠与缺角收费明细条款。"
+              },
+              {
+                title: "🛏️ 9.3 床架改制与床拆分售卖价格表",
+                subtitle: "榉木床架改尺 / 排骨架拆分价 / 护栏配件收费",
+                kbBadge: "📚 fees-current-9.3 床架表",
+                nodeId: "mds-material|fees-current-9.3/bed*",
+                desc: "现行 9.3 版实木床架定制改尺、配件单买与拆分售卖标准报价。"
+              },
+              {
+                title: "🧶 9.3 面料与辅料升级收费条款",
+                subtitle: `共 ${m.fees_93_doc_count} 篇现行有效收费切片 · SHA256 强校验`,
+                kbBadge: `📚 共 ${m.fees_93_doc_count} 篇启用条款`,
+                nodeId: "mds-material|fees-current-9.3/*",
+                desc: "包含外套面料更换、防水内套、打包加固等现行有效收费条款。"
+              }
+            ]);
+      }
+
+      const matArchive = nodeMap.get("mat_archive");
+      if (matArchive) {
+        matArchive.kbBadge = `📚 3.10 归档收费表 · ${m.archive_310_doc_count}篇`;
+        matArchive.kbDriftWarning = archiveDrift;
+        matArchive.kbInfo = {
+          kbName: "客服收费历史归档-2026-11-13 (archive)",
+          krNode: "mds_material_archive_retrieval",
+          docCount: m.archive_310_doc_count,
+          updatedAt: m.archive_updated_at || payload.synced_at,
+          prefixRule: "mds-material|fees-history-3.10/*",
+          driftWarning: archiveDrift,
+          driftText: `3.10 历史归档收费表共 ${m.archive_310_doc_count} 篇文档，与工作流 subjects 索引完全一致`
+        };
+      }
+
+      const matCompare = nodeMap.get("mat_compare");
+      if (matCompare) {
+        matCompare.kbBadge = `📚 双库联查：9.3(${m.fees_93_doc_count}篇) vs 3.10(${m.archive_310_doc_count}篇)`;
+        matCompare.kbInfo = {
+          kbName: "客服正式业务知识 (formal) + 客服收费历史归档 (archive)",
+          krNode: "mds_material_compare_retrieval + archive_retrieval",
+          docCount: `${m.fees_93_doc_count} + ${m.archive_310_doc_count}`,
+          updatedAt: m.formal_updated_at || payload.synced_at,
+          prefixRule: "fees-current-9.3/* ⇄ fees-history-3.10/*",
+          driftWarning: formalDrift || archiveDrift,
+          driftText: "串联双知识库检索节点，独立生成新旧版本出处并校验科目对齐"
+        };
+      }
+
+      const matPending = nodeMap.get("mat_pending");
+      if (matPending) {
+        matPending.kbBadge = `⚡ 内嵌拦截：${m.conflicts_count}项冲突 / ${m.retired_count}项退役`;
+      }
+
+      const matCurrent = nodeMap.get("mat_current");
+      if (matCurrent) {
+        matCurrent.kbBadge = `📚 10.5 手册与制度 · ${m.manual_105_doc_count}篇`;
+        matCurrent.kbInfo = {
+          kbName: "客服正式业务知识-2026-11-13 (formal)",
+          krNode: "mds_material_current_retrieval",
+          docCount: `${m.manual_105_doc_count} 篇 (含 27 个业务对象)`,
+          updatedAt: m.formal_updated_at || payload.synced_at,
+          prefixRule: "mds-material|manual-10.5/*",
+          driftWarning: formalDrift,
+          driftText: "涵盖《售前须知 10.5》、千牛延期报备 SOP、订单备注规范与培训算例"
+        };
+        const liveManualObjs = (m.formal_objects || []).filter(fo => (fo.key || "").startsWith("manual-10.5"));
+        attachDynamicKbChildren("mat_current", "indigo", "二级：资料与收费", liveManualObjs.length
+          ? liveManualObjs.map(fo => ({
+              title: `📘 ${fo.title}`,
+              subtitle: `角色: ${fo.role || "reference"} · ${(fo.aliases || []).slice(0, 3).join(" / ")}`,
+              kbBadge: `📚 ${fo.parts_count} 个切片`,
+              nodeId: `mds-material|${fo.key}`,
+              desc: `来自 Dify「客服正式业务知识」10.5 手册/SOP 业务对象（${fo.key}）。`
+            }))
+          : [
+              {
+                title: "📘 《售前须知 10.5》正式章节与视觉详情",
+                subtitle: "含配条收费 visual/details/extra-strip-fee 等专项条款",
+                kbBadge: "📚 manual-10.5 核心手册",
+                nodeId: "mds-material|manual-10.5/visual/*",
+                desc: "《售前须知 10.5》产品常识、定制规则、发货周期与视觉详情切片。"
+              },
+              {
+                title: "📋 千牛接待 SOP / 延期报备 / 订单备注规范",
+                subtitle: "正式运营制度通知与标准化操作流程",
+                kbBadge: "📚 制度与 SOP 条款",
+                nodeId: "mds-material|manual-10.5/sop*",
+                desc: "客服日常接待 SOP、特殊定制订单备注格式及延期发货报备流程。"
+              },
+              {
+                title: "🧮 10.5 手册培训算例（非现行报价）",
+                subtitle: "07/08 历史优惠公式与教学算例自动标注",
+                kbBadge: `📚 共 ${m.manual_105_doc_count} 篇手册切片`,
+                nodeId: "mds-material|manual-10.5/*",
+                desc: "工作流自动识别手册中的教学算例并强制标注「培训算例不作为当前实际收费标准」。"
+              }
+            ]);
+      }
+
+      // 4. Stage 3: Customer Cases & Training Knowledge Base
+      const stage3 = nodeMap.get("stage3_quotes");
+      if (stage3) {
+        stage3.kbBadge = `📚 案例 ${m.history_cases_total.toLocaleString()}篇 + 培训 ${m.training_doc_count}篇`;
+      }
+
+      const qYes5 = nodeMap.get("q_yes_5");
+      if (qYes5) {
+        qYes5.kbBadge = `📚 客服培训资料 · ${m.training_doc_count}篇文档`;
+        qYes5.kbInfo = {
+          kbName: "客服培训资料 (training)",
+          krNode: "mds_customer_knowledge -> training_answer()",
+          docCount: m.training_doc_count,
+          updatedAt: m.training_updated_at || payload.synced_at,
+          prefixRule: "mds-kb|training/<培训材料标题>",
+          driftWarning: false,
+          driftText: "当在「客服培训资料」知识库新增文档时，自动挂载为下方可展开的培训文档节点"
+        };
+        attachDynamicKbChildren(
+          "q_yes_5",
+          "purple",
+          "三级：证据直读",
+          (m.training_docs || LIVE_KB_BASELINE.live_metrics.training_docs).map(docName => {
+            const cleanTitle = docName.replace(/^training\//, "");
+            return {
+              title: `📖 《${cleanTitle}》`,
+              subtitle: `Dify 知识库文档：mds-kb|${docName}`,
+              kbBadge: "📚 培训资料启用文档",
+              nodeId: `mds-kb|${docName}`,
+              funcName: "training_answer() 原文摘录",
+              regex: `依据培训材料《${cleanTitle}》`,
+              desc: `来自 Dify「客服培训资料」知识库（Dataset: training），支持直接摘录《${cleanTitle}》中的「可学的是」「可以这样验证」「问题点」与「对照看点」。`,
+              extra: "当知识库更新该文档切片时，检索节点与思维导图自动同步更新。"
+            };
+          })
+        );
+      }
+
+      const qYes7 = nodeMap.get("q_yes_7");
+      if (qYes7) {
+        qYes7.kbBadge = `📚 客服历史案例 · ${m.history_cases_total.toLocaleString()}篇`;
+        qYes7.kbInfo = {
+          kbName: "客服历史案例 (cases)",
+          krNode: "mds_customer_knowledge -> evidence_answer()",
+          docCount: m.history_cases_total.toLocaleString(),
+          updatedAt: m.history_updated_at || payload.synced_at,
+          prefixRule: "mds-kb|YYYY-MM-DD/F*-C* & mds-qn|qn-history-*",
+          driftWarning: false,
+          driftText: "支持按批次案例号 (YYYY-MM-DD/F*-C*) 或客户原话关键词在 2.13 万篇历史对话中精确检索"
+        };
+        let liveHistGroups = null;
+        if (m.history_cases_groups && m.history_cases_groups.length) {
+          const nonQn = m.history_cases_groups.filter(g => g.prefix !== "mds-qn");
+          const nonQnTotal = nonQn.reduce((s, g) => s + (g.count || 0), 0);
+          const qnTotal = Math.max(0, (m.history_cases_total || 0) - nonQnTotal);
+          liveHistGroups = [];
+          if (qnTotal > 0) {
+            liveHistGroups.push({
+              label: "千牛全量历史会话 (mds-qn)",
+              prefix: "mds-qn|qn-history-*",
+              count: qnTotal,
+              latest: (m.history_cases_groups.find(g => g.prefix === "mds-qn")?.latest_time || payload.synced_at).slice(0, 19)
+            });
+          }
+          nonQn.forEach(g => {
+            liveHistGroups.push({
+              label: `${g.category || g.prefix} 批次案例`,
+              prefix: `${g.prefix}|${g.category}/*`,
+              count: g.count || 0,
+              latest: (g.latest_time || payload.synced_at).slice(0, 19)
+            });
+          });
+        }
+        attachDynamicKbChildren(
+          "q_yes_7",
+          "purple",
+          "三级：证据直读",
+          (liveHistGroups || m.history_groups || LIVE_KB_BASELINE.live_metrics.history_groups).map(grp => ({
+            title: `🗂️ ${grp.label}`,
+            subtitle: `前缀：${grp.prefix}`,
+            kbBadge: `📚 ${grp.count.toLocaleString()} 篇案例切片`,
+            nodeId: grp.prefix,
+            funcName: "case_overview() / evidence_answer()",
+            regex: grp.prefix,
+            desc: `同步自 Dify「客服历史案例」知识库，当前包含 ${grp.count.toLocaleString()} 篇启用文档（最近更新：${grp.latest}）。`,
+            extra: "新增批次导入知识库后，自动按日期/千牛前缀归类展示。"
+          }))
+        );
+      }
+
+      // 5. Dynamic Discovery: Auto-mount newly added Dify datasets & newly bound workflow KR nodes
+      const CORE_DATASET_IDS = new Set([
+        "catalog",
+        "qc-report",
+        "qc-card",
+        "qc-onboard",
+        "formal",
+        "archive",
+        "training",
+        "cases"
+      ]);
+      const CORE_KR_NODES = new Set([
+        "mds_service_knowledge", "mds_catalog_retrieval", "mds_qc_retrieval", "mds_qc_card_retrieval",
+        "mds_material_fees_retrieval", "mds_material_current_retrieval", "mds_material_archive_retrieval",
+        "mds_material_compare_retrieval", "mds_material_compare_archive_retrieval", "mds_customer_knowledge"
+      ]);
+      const boundDatasetIds = new Set();
+      const extraKrItems = [];
+      Object.values(payload.kr_bindings || {}).forEach(kr => {
+        (kr.dataset_ids || []).forEach(id => boundDatasetIds.add(id));
+        if (!CORE_KR_NODES.has(kr.node_id)) {
+          const dsNames = (kr.datasets || []).map(d => `${d.name}(${d.doc_count}篇)`).join("、");
+          extraKrItems.push({
+            title: `🆕 新检索节点：${kr.title || kr.node_id}`,
+            subtitle: `node_id: ${kr.node_id} · 绑定 ${(kr.dataset_ids || []).length} 个知识库`,
+            kbBadge: `🆕 工作流新分支 · ${dsNames || "已绑定"}`,
+            nodeId: kr.node_id,
+            funcName: "Dify 工作流新增 knowledge-retrieval 节点",
+            desc: `自动从 Dify 工作流图谱发现的新检索分支节点，当前关联知识库：${dsNames || "无"}。`
+          });
+        }
+      });
+      const extraDatasets = (payload.datasets || []).filter(ds => ds && !CORE_DATASET_IDS.has(ds.id) && (ds.doc_count || 0) > 0);
+      const extraDsItems = extraDatasets.map(ds => {
+        const isBound = boundDatasetIds.has(ds.id);
+        const topGroups = (ds.groups || []).slice(0, 4).map(g => `${g.category || g.prefix}(${g.count})`).join(" / ");
+        return {
+          title: `${isBound ? "🆕" : "📂"} ${ds.name}`,
+          subtitle: topGroups ? `分组：${topGroups}` : `ID: ${ds.id.slice(0, 8)} · 更新于 ${(ds.latest_doc_time || ds.updated_at || "").slice(0, 16)}`,
+          kbBadge: `${isBound ? "🆕 工作流已绑定" : "📚 扩展/其他知识库"} · ${ds.doc_count} 篇`,
+          nodeId: `dataset:${ds.id}`,
+          funcName: isBound ? "主工作流已绑定扩展知识库" : "Dify 空间内已启用知识库（未绑定主工作流）",
+          desc: `自动从 Dify PostgreSQL 发现的知识库（${ds.id}），共 ${ds.doc_count} 篇启用文档、${(ds.word_count || 0).toLocaleString()} 字。`,
+          extra: `最近文档更新：${(ds.latest_doc_time || ds.updated_at || "-").slice(0, 19)}`
+        };
+      });
+      const allDynamicExtra = [...extraKrItems, ...extraDsItems];
+      let dynBranch = nodeMap.get("dynamic_kb_discovery");
+      if (allDynamicExtra.length > 0) {
+        if (!dynBranch) {
+          dynBranch = {
+            id: "dynamic_kb_discovery",
+            title: "动态发现：新增 / 扩展知识库",
+            subtitle: "自动侦测 Dify 新增知识库与工作流新检索节点",
+            kbBadge: `🆕 发现 ${allDynamicExtra.length} 项`,
+            category: "动态发现",
+            color: "amber",
+            nodeId: "Dify PG datasets / kr_bindings",
+            nodeType: "dynamic-discovery",
+            funcName: "自动比对核心 6 库之外的启用库与工作流新节点",
+            regex: "自动同步（无需改前端代码）",
+            desc: "当 Dify 空间新建启用知识库，或工作流新增 knowledge-retrieval 检索分支时，将自动按标准样式挂载到此分支下。",
+            collapsed: true,
+            children: []
+          };
+          MINDMAP_DATA.children.push(dynBranch);
+          nodeMap.set(dynBranch.id, dynBranch);
+        }
+        const boundNewCount = extraKrItems.length + extraDatasets.filter(ds => boundDatasetIds.has(ds.id)).length;
+        dynBranch.kbBadge = boundNewCount > 0
+          ? `🆕 含 ${boundNewCount} 项工作流新绑定 · 共 ${allDynamicExtra.length} 项`
+          : `📂 侦测到 ${allDynamicExtra.length} 个扩展/其他知识库`;
+        attachDynamicKbChildren("dynamic_kb_discovery", "amber", "动态发现", allDynamicExtra);
+      }
+
+      // Rebuild nodeMap & parentMap to include dynamically mounted KB nodes
+      nodeMap.clear();
+      parentMap.clear();
+      indexTree(MINDMAP_DATA);
+
+      renderMindmap();
+      renderSyncDashboard();
+    }
+
+    function renderSyncDashboard() {
+      const p = currentSyncPayload;
+      const m = p.live_metrics || LIVE_KB_BASELINE.live_metrics;
+      const drifts = p.drift_checks || LIVE_KB_BASELINE.drift_checks;
+
+      const hashBadge = document.getElementById("syncPanelHashBadge");
+      if (hashBadge) {
+        hashBadge.textContent = `版本指纹 #${p.version_hash} · 快照时间 ${p.synced_at}`;
+      }
+      if (p.kr_bindings) document.getElementById("kpiKrNodes").textContent = Object.keys(p.kr_bindings).length + " 个";
+      document.getElementById("kpiWfVersion").textContent = "工作流更新于 " + p.workflow.updated_at.replace("T", " ").slice(0,19);
+      const kpiProduct = document.getElementById("kpiProductDocs");
+      if (kpiProduct) {
+        const pTotal = m.catalog_series_count + m.qc_report_doc_count + m.qc_card_doc_count + (m.qc_onboard_doc_count ?? 0);
+        kpiProduct.textContent = `${pTotal} 篇`;
+        kpiProduct.nextElementSibling.textContent = `主数据 ${m.catalog_series_count} + 质检 ${pTotal - m.catalog_series_count}`;
+      }
+      const kpiMat = document.getElementById("kpiMaterialDocs");
+      if (kpiMat) {
+        kpiMat.textContent = `${m.formal_kb_total + m.archive_310_doc_count} 篇`;
+        kpiMat.nextElementSibling.textContent = `现行 ${m.formal_kb_total} + 归档 ${m.archive_310_doc_count}`;
+      }
+      const kpiCases = document.getElementById("kpiCaseDocs");
+      if (kpiCases) {
+        kpiCases.textContent = `${(m.history_cases_total + m.training_doc_count).toLocaleString()} 篇`;
+        kpiCases.nextElementSibling.textContent = `案例 ${m.history_cases_total.toLocaleString()} + 培训 ${m.training_doc_count}`;
+      }
+
+      // Render Drift Check Cards
+      const driftWrap = document.getElementById("driftCheckCards");
+      if (driftWrap) {
+        driftWrap.innerHTML = drifts
+          .map(
+            d => `
+            <div class="p-3.5 rounded-xl border ${
+              d.in_sync ? "bg-emerald-50/50 border-emerald-200" : "bg-amber-50 border-amber-300"
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(d.scope)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  d.in_sync ? "bg-emerald-100 text-emerald-800" : "bg-amber-200 text-amber-900"
+                }">
+                  ${d.in_sync ? "✓ 双轨一致" : "⚠️ 检测到漂移"}
+                </span>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white/80 p-2 rounded-lg border border-slate-200/70">
+                  <div class="text-[11px] text-slate-500">Dify 知识库启用文档数</div>
+                  <div class="font-bold text-slate-900 mono mt-0.5">${d.kb_count} 篇</div>
+                </div>
+                <div class="bg-white/80 p-2 rounded-lg border border-slate-200/70">
+                  <div class="text-[11px] text-slate-500">工作流代码内嵌 CATALOG 数</div>
+                  <div class="font-bold text-slate-900 mono mt-0.5">${d.workflow_embedded_count} 项 (${escapeHtml(d.catalog_date)})</div>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // Render 6 Core Datasets Mapping Table
+      const mapBody = document.getElementById("kbMappingTableBody");
+      if (mapBody) {
+        const rows = [
+          {
+            kbName: "商品主数据",
+            dsId: "catalog",
+            prefix: "mds-kb|catalog/<系列名>|<hash>",
+            count: `${m.catalog_series_count} 篇`,
+            krNodes: "mds_catalog_retrieval + mds_catalog_prepare.CATALOG",
+            targetNodeTitle: "1. exact (精确规格) / 2. search (语义检索)",
+            targetId: "cat_exact",
+            badgeClass: "bg-blue-100 text-blue-800"
+          },
+          {
+            kbName: "产品资料和质检报告",
+            dsId: "qc-report",
+            prefix: "mds-kb|product/2026-11-05/P001..P094",
+            count: `${m.qc_report_doc_count} 篇`,
+            krNodes: "mds_qc_retrieval / mds_service_knowledge / mds_customer_knowledge",
+            targetNodeTitle: "3. qc (常规质检报告检索)",
+            targetId: "cat_qc",
+            badgeClass: "bg-blue-100 text-blue-800"
+          },
+          {
+            kbName: "质检证据卡Pilot-2026-11-15",
+            dsId: "qc-card",
+            prefix: "mds-qc-card|product/2026-11-05/P050|p*",
+            count: `${m.qc_card_doc_count} 篇 (+验收 ${m.qc_onboard_doc_count ?? 0} 篇)`,
+            krNodes: "mds_qc_card_retrieval -> mds_qc_card_gate",
+            targetNodeTitle: "4. qc_card (山棕/榉木质检证据卡)",
+            targetId: "cat_qc_card",
+            badgeClass: "bg-blue-100 text-blue-800"
+          },
+          {
+            kbName: "客服正式业务知识-2026-11-13",
+            dsId: "formal",
+            prefix: "mds-material|fees-current-9.3/* (22篇) & manual-10.5/* (32篇)",
+            count: `${m.formal_kb_total} 篇`,
+            krNodes: "mds_material_fees_retrieval / current_retrieval / compare_retrieval",
+            targetNodeTitle: "1. fees (9.3收费表) / 5. current (10.5手册)",
+            targetId: "mat_fees",
+            badgeClass: "bg-indigo-100 text-indigo-800"
+          },
+          {
+            kbName: "客服收费历史归档-2026-11-13",
+            dsId: "archive",
+            prefix: "mds-material|fees-history-3.10/*",
+            count: `${m.archive_310_doc_count} 篇`,
+            krNodes: "mds_material_archive_retrieval / compare_archive_retrieval",
+            targetNodeTitle: "2. archive (3.10归档) / 3. compare (新旧对比)",
+            targetId: "mat_archive",
+            badgeClass: "bg-indigo-100 text-indigo-800"
+          },
+          {
+            kbName: "客服培训资料",
+            dsId: "training",
+            prefix: "mds-kb|training/<培训材料名称>",
+            count: `${m.training_doc_count} 篇`,
+            krNodes: "mds_customer_knowledge / mds_service_knowledge",
+            targetNodeTitle: "⑤ 指定培训材料《…》建议摘录 (自动生成子节点)",
+            targetId: "q_yes_5",
+            badgeClass: "bg-purple-100 text-purple-800"
+          },
+          {
+            kbName: "客服历史案例",
+            dsId: "cases",
+            prefix: "mds-kb|2026-10-03..04/F*-C* & mds-qn|qn-history-*",
+            count: `${m.history_cases_total.toLocaleString()} 篇`,
+            krNodes: "mds_customer_knowledge / mds_service_knowledge",
+            targetNodeTitle: "⑦ 案例诉求复核与客户原话检索 / 接待回复模式",
+            targetId: "q_yes_7",
+            badgeClass: "bg-purple-100 text-purple-800"
+          }
+        ];
+
+        mapBody.innerHTML = rows
+          .map(
+            r => `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-3 px-3.5 font-bold text-slate-900 whitespace-nowrap">
+                ${escapeHtml(r.kbName)}
+                <div class="text-[10px] mono font-normal text-slate-400">ID: ${escapeHtml(r.dsId)}</div>
+              </td>
+              <td class="py-3 px-3.5 mono text-[11px] text-slate-600">${escapeHtml(r.prefix)}</td>
+              <td class="py-3 px-3.5 mono font-bold text-emerald-700 whitespace-nowrap">${escapeHtml(r.count)}</td>
+              <td class="py-3 px-3.5 mono text-[11px] text-slate-600">${escapeHtml(r.krNodes)}</td>
+              <td class="py-3 px-3.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${r.badgeClass}">
+                  ${escapeHtml(r.targetNodeTitle)}
+                </span>
+              </td>
+              <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                <button type="button" data-sync-jump="${r.targetId}" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition">
+                  查看导图节点 →
+                </button>
+              </td>
+            </tr>
+          `
+          )
+          .join("");
+
+        mapBody.querySelectorAll("[data-sync-jump]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-sync-jump");
+            const targetNode = nodeMap.get(targetId);
+            if (targetNode) {
+              targetNode.collapsed = false;
+              targetNode._userToggled = true;
+            }
+            switchView("mindmap");
+            selectNode(targetId, true);
+          });
+        });
+      }
+    }
+
+    async function fetchLiveSyncFromServer(showNotice = false) {
+      try {
+        const resp = await fetch('/api/mindmap-sync' + (showNotice ? '?force=1' : ''));
+        if (!resp.ok) throw new Error();
+        const data = await resp.json();
+        if (!data.ok || !data.live_metrics) throw new Error();
+        const m = data.live_metrics;
+        m.formal_kb_total = m.fees_93_doc_count + m.manual_105_doc_count;
+        m.catalog_embedded_count = data.drift_checks[0].workflow_embedded_count;
+        m.formal_embedded_total = data.drift_checks[1].workflow_embedded_count;
+        const times = {'catalog':'catalog','qc-report':'qc_report','qc-card':'qc_card','formal':'formal','archive':'archive','training':'training','cases':'history'};
+        for (const ds of data.datasets) {
+          if (times[ds.id]) m[times[ds.id]+'_updated_at'] = ds.latest_doc_time || ds.updated_at;
+          if (ds.id==='qc-onboard') m.qc_onboard_doc_count = ds.doc_count;
+        }
+        LIVE_KB_BASELINE = data;
+        applyKnowledgeBaseSyncToMindmap(JSON.parse(JSON.stringify(data)));
+        document.getElementById("btnResetKbSim").classList.add("hidden");
+        if (showNotice) showToast(`已读取知识库快照 #${data.version_hash}`);
+      } catch {
+        showToast("读取失败，保留当前导图。请检查本地服务。");
+      }
+    }
+
+    function simulateKnowledgeBaseUpdate() {
+      const sim = JSON.parse(JSON.stringify(LIVE_KB_BASELINE));
+      sim.is_simulated = true;
+      sim.synced_at = new Date().toISOString().replace("T", " ").slice(0, 19);
+      sim.version_hash = "9f81c302b7e1";
+      sim.live_metrics.catalog_series_count += 2;
+      sim.live_metrics.fees_93_doc_count += 1;
+      sim.live_metrics.formal_kb_total += 1;
+      sim.live_metrics.training_doc_count += 1;
+      sim.live_metrics.training_docs = [
+        "training/2026双十一大促客服话术复盘-新增15例 (⚡刚新增)",
+        ...LIVE_KB_BASELINE.live_metrics.training_docs
+      ];
+      sim.drift_checks[0].kb_count += 2;
+      sim.drift_checks[0].in_sync = false;
+      sim.drift_checks[1].kb_count += 1;
+      sim.drift_checks[1].in_sync = false;
+
+      document.getElementById("btnResetKbSim").classList.remove("hidden");
+      applyKnowledgeBaseSyncToMindmap(sim);
+
+      // Expand q_yes_5 to showcase the newly added training doc node in the mindmap
+      const qYes5 = nodeMap.get("q_yes_5");
+      if (qYes5) {
+        qYes5.collapsed = false;
+        qYes5._userToggled = true;
+      }
+      showToast("已模拟 Dify 知识库新增 4 篇文档，导图节点与漂移预警已自动更新！");
+    }
+
+    // Initialize UI
+    window.addEventListener("DOMContentLoaded", () => {
+      // View Tabs
+      document.getElementById("tabMindmap").addEventListener("click", () => switchView("mindmap"));
+      document.getElementById("tabSimulator").addEventListener("click", () => switchView("simulator"));
+      document.getElementById("tabTable").addEventListener("click", () => switchView("table"));
+      document.getElementById("tabSync").addEventListener("click", () => switchView("sync"));
+
+      // Live Sync Buttons
+      document.getElementById("btnManualSync").addEventListener("click", () => fetchLiveSyncFromServer(true));
+      document.getElementById("btnTriggerLiveSync").addEventListener("click", () => fetchLiveSyncFromServer(true));
+      document.getElementById("btnSimulateKbUpdate").addEventListener("click", () => simulateKnowledgeBaseUpdate());
+      document.getElementById("btnResetKbSim").addEventListener("click", () => {
+        document.getElementById("btnResetKbSim").classList.add("hidden");
+        applyKnowledgeBaseSyncToMindmap(JSON.parse(JSON.stringify(LIVE_KB_BASELINE)));
+        showToast("已还原为 知识库快照");
+      });
+      document.getElementById("fileImportSyncJson").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            if (data && data.live_metrics) {
+              const merged = JSON.parse(JSON.stringify(LIVE_KB_BASELINE));
+              merged.synced_at = data.synced_at || merged.synced_at;
+              merged.version_hash = data.version_hash || merged.version_hash;
+              merged.drift_checks = data.drift_checks || merged.drift_checks;
+              Object.assign(merged.live_metrics, data.live_metrics);
+              merged.live_metrics.formal_kb_total = (merged.live_metrics.fees_93_doc_count || 22) + (merged.live_metrics.manual_105_doc_count || 32);
+              applyKnowledgeBaseSyncToMindmap(merged);
+              showToast(`已成功导入同步快照 (#${merged.version_hash})`);
+            } else {
+              showToast("JSON 格式不含 live_metrics 字段");
+            }
+          } catch (err) {
+            showToast("解析 JSON 文件失败");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Expand / Collapse / Zoom
+      document.getElementById("btnExpandAll").addEventListener("click", () => {
+        setCollapseRecursive(MINDMAP_DATA, () => false, true);
+        highlightedNodeIds.clear();
+        renderMindmap();
+        showToast("已展开全部节点");
+      });
+
+      document.getElementById("btnCollapseL2").addEventListener("click", () => {
+        setCollapseRecursive(MINDMAP_DATA, n => n.id !== "root" && n.id !== "mode_service" && n.id !== "mode_general", true);
+        highlightedNodeIds.clear();
+        panX = 40;
+        panY = 40;
+        renderMindmap();
+        showToast("已切换为仅展示骨干节点");
+      });
+
+      document.getElementById("btnCollapseKbLeaves").addEventListener("click", () => {
+        function collapseKbParents(node) {
+          if (node.children && node.children.length > 0) {
+            if (node.children.some(c => c._isDynamicKbNode)) {
+              node.collapsed = true;
+              node._userToggled = true;
+            }
+            node.children.forEach(collapseKbParents);
+          }
+        }
+        collapseKbParents(MINDMAP_DATA);
+        highlightedNodeIds.clear();
+        renderMindmap();
+        showToast("已收起全部知识库叶子节点");
+      });
+
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        scale = Math.min(1.6, +(scale + 0.12).toFixed(2));
+        applyTransform();
+      });
+
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        scale = Math.max(0.45, +(scale - 0.12).toFixed(2));
+        applyTransform();
+      });
+
+      document.getElementById("btnResetView").addEventListener("click", () => {
+        panX = 40;
+        panY = 40;
+        scale = 0.92;
+        highlightedNodeIds.clear();
+        renderMindmap();
+      });
+
+      // Focus Pills
+      document.querySelectorAll(".focus-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const targetId = pill.getAttribute("data-focus");
+          highlightedNodeIds.clear();
+          if (targetId === "root") {
+            setCollapseRecursive(MINDMAP_DATA, n => n.id === "service_params");
+            panX = 40;
+            panY = 40;
+            scale = 0.88;
+            selectNode("root", false);
+          } else {
+            const targetNode = nodeMap.get(targetId);
+            if (targetNode) {
+              setCollapseRecursive(targetNode, () => false);
+              selectNode(targetId, true);
+            }
+          }
+        });
+      });
+
+      // Canvas Drag Panning & Wheel Zoom
+      const viewport = document.getElementById("canvasViewport");
+      viewport.addEventListener("mousedown", e => {
+        if (e.target.closest(".mindmap-node")) return;
+        isPanning = true;
+        startPanX = e.clientX - panX;
+        startPanY = e.clientY - panY;
+      });
+      window.addEventListener("mousemove", e => {
+        if (!isPanning) return;
+        panX = e.clientX - startPanX;
+        panY = e.clientY - startPanY;
+        applyTransform();
+      });
+      window.addEventListener("mouseup", () => {
+        isPanning = false;
+      });
+      viewport.addEventListener("wheel", e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        scale = Math.min(1.6, Math.max(0.45, +(scale + delta).toFixed(2)));
+        applyTransform();
+      }, { passive: false });
+
+      // Copy Regex Button
+      document.getElementById("btnCopyRegex").addEventListener("click", () => {
+        const text = document.getElementById("detailRegex").textContent;
+        copyText(text);
+      });
+
+      // Global Search Input
+      const searchInput = document.getElementById("searchInput");
+      const searchDropdown = document.getElementById("searchDropdown");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+      searchInput.addEventListener("input", () => {
+        const kw = searchInput.value.trim().toLowerCase();
+        if (!kw) {
+          clearSearchBtn.classList.add("hidden");
+          searchDropdown.classList.add("hidden");
+          highlightedNodeIds.clear();
+          renderMindmap();
+          return;
+        }
+        clearSearchBtn.classList.remove("hidden");
+        const matches = [];
+        nodeMap.forEach(node => {
+          const hay = `${node.title} ${node.subtitle} ${node.nodeId} ${node.regex} ${node.desc} ${node.extra}`.toLowerCase();
+          if (hay.includes(kw)) matches.push(node);
+        });
+
+        highlightedNodeIds = new Set(matches.map(m => m.id));
+        renderMindmap();
+
+        if (matches.length > 0) {
+          searchDropdown.innerHTML = matches
+            .slice(0, 12)
+            .map(
+              m => `
+              <button type="button" data-search-id="${m.id}" class="w-full text-left px-3 py-2 hover:bg-blue-50 transition flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(m.title)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.category)} · ${escapeHtml(m.subtitle || "")}</div>
+                </div>
+                <span class="text-[11px] text-blue-600 shrink-0">定位</span>
+              </button>
+            `
+            )
+            .join("");
+          searchDropdown.classList.remove("hidden");
+          searchDropdown.querySelectorAll("[data-search-id]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const targetId = btn.getAttribute("data-search-id");
+              searchDropdown.classList.add("hidden");
+              switchView("mindmap");
+              selectNode(targetId, true);
+            });
+          });
+        } else {
+          searchDropdown.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">未找到匹配的意图或正则词</div>`;
+          searchDropdown.classList.remove("hidden");
+        }
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        searchDropdown.classList.add("hidden");
+        highlightedNodeIds.clear();
+        renderMindmap();
+      });
+
+      // Simulator bindings
+      const presetWrap = document.getElementById("simPresets");
+      presetWrap.innerHTML = SIM_PRESETS.map(
+        (p, idx) => `
+          <button type="button" data-preset-idx="${idx}" class="px-2.5 py-1 rounded-lg text-xs font-medium border ${
+            p.purpose === "service"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+              : "bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100"
+          } transition">
+            ${escapeHtml(p.label)}
+          </button>
+        `
+      ).join("");
+
+      presetWrap.querySelectorAll("[data-preset-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = SIM_PRESETS[Number(btn.getAttribute("data-preset-idx"))];
+          if (!item) return;
+          setSimPurpose(item.purpose);
+          document.getElementById("simInput").value = item.text;
+          runSimulation();
+        });
+      });
+
+      function setSimPurpose(p) {
+        simPurpose = p;
+        const btnS = document.getElementById("simPurposeService");
+        const btnG = document.getElementById("simPurposeGeneral");
+        if (p === "service") {
+          btnS.className = "px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm transition";
+          btnG.className = "px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        } else {
+          btnG.className = "px-3 py-1 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-sm transition";
+          btnS.className = "px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        }
+      }
+
+      document.getElementById("simPurposeService").addEventListener("click", () => {
+        setSimPurpose("service");
+        runSimulation();
+      });
+      document.getElementById("simPurposeGeneral").addEventListener("click", () => {
+        setSimPurpose("general");
+        runSimulation();
+      });
+      document.getElementById("btnRunSim").addEventListener("click", runSimulation);
+      document.getElementById("btnLocateInMap").addEventListener("click", () => {
+        switchView("mindmap");
+        selectNode(lastSimTargetNodeId, true);
+      });
+
+      document.getElementById("tableCategoryFilter").addEventListener("change", renderTable);
+
+      // Initial render (collapse deep leaf groups slightly so the initial overview is super clean and readable)
+      setCollapseRecursive(MINDMAP_DATA, n => n.id === "service_params" || n.id === "quote_exact_yes" || n.id === "quote_exact_no");
+      applyKnowledgeBaseSyncToMindmap(currentSyncPayload);
+      fetchLiveSyncFromServer(false);
+      if (document.documentElement.dataset.sync === "live") setInterval(() => {
+        if (!currentSyncPayload.is_simulated) {
+          fetchLiveSyncFromServer(false);
+        }
+      }, 15000);
+    });
+  </script>
+</body>
+</html>

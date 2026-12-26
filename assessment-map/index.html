@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻大师 · 客服情景模拟知识导图</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="map.css">
+<script src="map.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo">MDS</div>
+    <div class="brand">
+      <div class="line"><h1>麻大师 客服情景模拟 · 知识导图</h1><span id="status" class="tag green"></span></div>
+      <div id="meta"></div>
+    </div>
+    <div id="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" aria-label="搜索题库" placeholder="搜索题号、情景、追问或答案" autocomplete="off">
+      <div id="results" hidden></div>
+    </div>
+    <nav class="switch" aria-label="视图">
+      <button data-view="map">思维导图</button><button data-view="practice">追问演练</button><button data-view="list">全量题库</button><button data-view="rules">评分规则</button>
+    </nav>
+  </div>
+  <div id="tools">
+    <div id="topics" class="line"></div>
+    <div class="line actions"><button data-act="expand">展开全部</button><button data-act="collapse">只看主干</button><i></i><button data-act="minus" aria-label="缩小">−</button><span id="zoom"></span><button data-act="plus" aria-label="放大">＋</button><button data-act="reset">重置视角</button></div>
+  </div>
+</header>
+<main id="map">
+  <section id="viewport" aria-label="情景模拟思维导图">
+    <div id="stage"></div>
+    <div class="hint"><span>点击题目展开知识</span>拖动画布平移<span>滚轮缩放</span></div>
+    <button id="locate" data-act="locate" title="定位选中节点" aria-label="定位选中节点"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
+  </section>
+  <aside id="inspector" aria-label="节点详情"></aside>
+</main>
+<main id="other" hidden></main>
+<footer><div class="line"><span id="source"></span><button id="sync" hidden>↻ 同步题库</button></div><span id="feedback" role="status">仅本机访问</span></footer>
+</body></html>
